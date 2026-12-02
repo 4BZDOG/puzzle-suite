@@ -4,7 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Puzzle Suite v60.3</title>
+    <title>Puzzle Suite</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f46e5'/%3E%3Cpath d='M8 12H13A3 3 0 0 1 19 12H24V17A3 3 0 0 1 24 23V25H19A3 3 0 0 1 13 25H8Z' fill='white'/%3E%3C/svg%3E">
+    <meta name="theme-color" content="#4f46e5">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link
         href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Lora:wght@500;600;700&family=Roboto:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap"
@@ -175,19 +177,19 @@
 
     <aside>
         <div class="brand">
-            <h1><span class="brand-icon"><i class="fas fa-puzzle-piece"></i></span>Puzzle Suite <small
-                    class="version-tag">v60.3</small></h1>
-            <div class="brand-actions">
+            <h1 title="Puzzle Suite v60.3"><span class="brand-icon" aria-hidden="true"><i class="fas fa-puzzle-piece"></i></span>Puzzle Suite</h1>
+            <div class="brand-actions" role="toolbar" aria-label="App actions">
                 <button id="pro-badge-btn" class="pro-badge-btn" onclick="openLicenseModal()"
-                    title="Upgrade to Pro" aria-label="License & Upgrade">Upgrade</button>
+                    title="Upgrade to Pro">Go Pro</button>
                 <button onclick="toggleDarkMode()" title="Toggle Dark Mode" id="btn-dark"
-                    aria-label="Toggle dark mode"><i class="fas fa-moon"></i></button>
+                    aria-label="Toggle dark mode"><i class="fas fa-moon" aria-hidden="true"></i></button>
                 <button onclick="downloadConfig()" title="Save config" aria-label="Save configuration"><i
-                        class="fas fa-save"></i></button>
+                        class="fas fa-save" aria-hidden="true"></i></button>
                 <button onclick="document.getElementById('file-input').click()" title="Load config"
-                    aria-label="Load configuration"><i class="fas fa-folder-open"></i></button>
-                <button onclick="hardReset()" title="Reset all" aria-label="Reset all settings and words"><i
-                        class="fas fa-redo"></i></button>
+                    aria-label="Load configuration"><i class="fas fa-folder-open" aria-hidden="true"></i></button>
+                <span class="brand-actions-sep" aria-hidden="true"></span>
+                <button onclick="hardReset()" class="brand-action--danger" title="Reset all (cannot be undone)"
+                    aria-label="Reset all settings and words"><i class="fas fa-rotate-left" aria-hidden="true"></i></button>
             </div>
         </div>
         <div class="nav-tabs" role="tablist" aria-label="Sidebar panels">
@@ -533,22 +535,25 @@
 
     <main>
         <div class="preview-toolbar">
-            <div class="page-tabs">
-                <button class="page-btn active" onclick="showPage(1)" id="tab-p1" aria-label="Notes page"><i
-                        class="fas fa-sticky-note"></i> Notes</button>
-                <button class="page-btn" onclick="showPage(2)" id="tab-p2" aria-label="Word Search page"><i
-                        class="fas fa-search"></i> Search</button>
-                <button class="page-btn" onclick="showPage(3)" id="tab-p3" aria-label="Crossword page"><i
-                        class="fas fa-border-all"></i> Crossword</button>
-                <button class="page-btn" onclick="showPage(4)" id="tab-p4" aria-label="Word Scramble page"><i
-                        class="fas fa-random"></i> Scramble</button>
-                <button class="page-btn" onclick="showPage(5)" id="tab-p5" aria-label="Answer Keys page"><i
-                        class="fas fa-key"></i> Keys</button>
+            <div class="page-tabs" role="tablist" aria-label="Worksheet pages">
+                <button class="page-btn active" onclick="showPage(1)" id="tab-p1" role="tab" aria-selected="true" aria-label="Notes page"><i
+                        class="fas fa-sticky-note" aria-hidden="true"></i> Notes</button>
+                <button class="page-btn" onclick="showPage(2)" id="tab-p2" role="tab" aria-selected="false" aria-label="Word Search page"><i
+                        class="fas fa-search" aria-hidden="true"></i> Search</button>
+                <button class="page-btn" onclick="showPage(3)" id="tab-p3" role="tab" aria-selected="false" aria-label="Crossword page"><i
+                        class="fas fa-border-all" aria-hidden="true"></i> Crossword</button>
+                <button class="page-btn" onclick="showPage(4)" id="tab-p4" role="tab" aria-selected="false" aria-label="Word Scramble page"><i
+                        class="fas fa-random" aria-hidden="true"></i> Scramble</button>
+                <button class="page-btn" onclick="showPage(5)" id="tab-p5" role="tab" aria-selected="false" aria-label="Answer Keys page"><i
+                        class="fas fa-key" aria-hidden="true"></i> Keys</button>
             </div>
-            <div class="zoom-controls">
-                <button class="zoom-btn" onclick="adjustZoom(-0.1)" title="Zoom out" aria-label="Zoom Out">&minus;</button>
-                <button class="zoom-level" id="zoom-level" onclick="resetZoom()" title="Click to switch between 100% and fit-to-width" aria-label="Zoom level; activate to reset or fit">100%</button>
-                <button class="zoom-btn" onclick="adjustZoom(0.1)" title="Zoom in" aria-label="Zoom In">+</button>
+            <div class="zoom-controls" role="group" aria-label="Zoom">
+                <button class="zoom-btn" onclick="adjustZoom(-0.1)" title="Zoom out" aria-label="Zoom out"><i class="fas fa-minus" aria-hidden="true"></i></button>
+                <button class="zoom-display" type="button" title="Click to switch between 100% and fit-to-width" onclick="resetZoom()" aria-label="Zoom level; activate to reset or fit">
+                    <i class="fas fa-magnifying-glass zoom-display-icon" aria-hidden="true"></i>
+                    <span id="zoom-level">100%</span>
+                </button>
+                <button class="zoom-btn" onclick="adjustZoom(0.1)" title="Zoom in" aria-label="Zoom in"><i class="fas fa-plus" aria-hidden="true"></i></button>
             </div>
         </div>
         <div class="viewport">
@@ -727,7 +732,7 @@
         </div>
     </div>
 
-    <script src="bundle.js?v=f624a516e7"></script>
+    <script src="bundle.js?v=ff6e33042b"></script>
 </body>
 
 </html>

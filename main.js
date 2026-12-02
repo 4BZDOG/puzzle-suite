@@ -313,7 +313,10 @@ function showPage(n) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('visible'));
     const pEl = document.getElementById('page' + n);
     if (pEl) pEl.classList.add('visible');
-    document.querySelectorAll('.page-btn').forEach((b, i) => b.classList.toggle('active', i + 1 === n));
+    document.querySelectorAll('.page-btn').forEach((b, i) => {
+        b.classList.toggle('active', i + 1 === n);
+        b.setAttribute('aria-selected', String(i + 1 === n));
+    });
     renderActivePage();
     _renderWordListAndStatus();  // refresh word-list status dots to reflect the new active page
 }
@@ -666,12 +669,16 @@ function _updateProBadge() {
     const badge = document.getElementById('pro-badge-btn');
     if (!badge) return;
     const tier = licenseManager.tier;
+    // The pill shares the single-row brand band (DESIGN.md §3), which leaves it
+    // about 70 px: keep the text short and put the full plan name in the title.
     if (tier === 'free') {
-        badge.textContent = 'Upgrade';
+        badge.textContent = 'Go Pro';
+        badge.title = 'Upgrade to Pro';
         badge.classList.remove('pro-badge--active');
     } else {
         const label = (TIERS[tier] || TIERS.free).label;
-        badge.textContent = label;
+        badge.textContent = label.replace(/^Lifetime\s+/, '');
+        badge.title = `${label} licence active: manage your licence`;
         badge.classList.add('pro-badge--active');
     }
 }
