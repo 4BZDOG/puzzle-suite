@@ -304,13 +304,6 @@ body.sidebar-closed aside {
     border-color: rgba(255, 255, 255, 0.2);
 }
 
-/* Visible focus ring for keyboard users. White, because the primary ring
-   vanishes on the indigo gradient (DESIGN.md §3). */
-.brand-actions button:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 2px;
-}
-
 /* Visual separator between the app actions and the destructive reset. */
 .brand-actions-sep {
     width: 1px;
@@ -322,12 +315,10 @@ body.sidebar-closed aside {
 }
 
 /* Reset: red on hover/focus so destructive intent is obvious; a light red reads on the gradient. */
-.brand-actions .brand-action--danger:hover,
-.brand-actions .brand-action--danger:focus-visible {
+.brand-actions .brand-action--danger:hover {
     color: #fecaca;
     background: rgba(239, 68, 68, 0.25);
     border-color: rgba(254, 202, 202, 0.35);
-    outline-color: #fecaca;
 }
 
 /* Nav tabs: capsule / segmented control */
@@ -2487,6 +2478,17 @@ table.mode-cw td.cell.empty {
 :focus-visible {
     outline: 3px solid var(--primary);
     outline-offset: 2px;
+}
+
+/* Brand-band focus rings. They must sit in @layer utils: the global :focus-visible
+   above is in this (the last) layer, so a rule in any earlier layer loses to it
+   and the ring comes out indigo on the indigo gradient. White, per DESIGN.md §3. */
+.brand-actions button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+.brand-actions .brand-action--danger:focus-visible {
+    outline-color: #fecaca;
 }
 
 @page { margin: 0; }
