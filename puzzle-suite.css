@@ -304,9 +304,10 @@ body.sidebar-closed aside {
     border-color: rgba(255, 255, 255, 0.2);
 }
 
-/* Visible focus ring for keyboard users (same primary ring as every toolbar button). */
+/* Visible focus ring for keyboard users. White, because the primary ring
+   vanishes on the indigo gradient (DESIGN.md §3). */
 .brand-actions button:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 2px solid #fff;
     outline-offset: 2px;
 }
 
@@ -326,6 +327,7 @@ body.sidebar-closed aside {
     color: #fecaca;
     background: rgba(239, 68, 68, 0.25);
     border-color: rgba(254, 202, 202, 0.35);
+    outline-color: #fecaca;
 }
 
 /* Nav tabs: capsule / segmented control */
@@ -1023,9 +1025,12 @@ body.sidebar-closed .toggle-sidebar {
     border-bottom: 1px solid var(--border);
     padding: 10px 20px 10px 68px;   /* left clears the sidebar toggle */
     display: flex;
+    /* Wraps the zoom group onto a second row rather than pushing it off-screen
+       when a wide sidebar leaves the preview narrow (DESIGN.md §3). */
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
+    gap: 10px 16px;
     flex-shrink: 0;
     box-shadow: var(--shadow-sm);
     z-index: 20;
@@ -1042,6 +1047,7 @@ body.sidebar-closed .toggle-sidebar {
 }
 
 .page-btn {
+    white-space: nowrap;
     padding: 8px 16px;
     border-radius: 6px;
     border: none;
@@ -2679,7 +2685,7 @@ table.mode-cw td.cell.empty {
     gap: 4px;
     width: auto;
     height: 26px;
-    padding: 0 12px;
+    padding: 0 10px;
     border-radius: 13px;
     border: none;
     background: #fff;

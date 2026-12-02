@@ -669,12 +669,16 @@ function _updateProBadge() {
     const badge = document.getElementById('pro-badge-btn');
     if (!badge) return;
     const tier = licenseManager.tier;
+    // The pill shares the single-row brand band (DESIGN.md §3), which leaves it
+    // about 70 px: keep the text short and put the full plan name in the title.
     if (tier === 'free') {
-        badge.textContent = 'Pro';   // short, so the brand band stays on one row (title carries "Upgrade to Pro")
+        badge.textContent = 'Go Pro';
+        badge.title = 'Upgrade to Pro';
         badge.classList.remove('pro-badge--active');
     } else {
         const label = (TIERS[tier] || TIERS.free).label;
-        badge.textContent = label;
+        badge.textContent = label.replace(/^Lifetime\s+/, '');
+        badge.title = `${label} licence active: manage your licence`;
         badge.classList.add('pro-badge--active');
     }
 }

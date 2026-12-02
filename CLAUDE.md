@@ -55,6 +55,13 @@ CSS custom properties used throughout:
 - `--user-font` — the selected font family string
 - `--wm-opacity` — watermark opacity
 
+### Shared app shell (`DESIGN.md`)
+The sidebar, brand band, nav tabs, preview toolbar, zoom group and sidebar
+toggle follow `DESIGN.md`, which is **identical in maths-suite, puzzle-suite
+and sudoku-print-studio**. The `SHARED SHELL TOKENS v1` block at the top of the
+CSS must stay byte-identical across the three repos. Change the shell in one
+repo only together with the other two, and update `DESIGN.md` in all three.
+
 ### DOM ↔ State sync
 | Direction | Function | When |
 |-----------|----------|------|
