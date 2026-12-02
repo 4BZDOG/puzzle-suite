@@ -313,7 +313,10 @@ function showPage(n) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('visible'));
     const pEl = document.getElementById('page' + n);
     if (pEl) pEl.classList.add('visible');
-    document.querySelectorAll('.page-btn').forEach((b, i) => b.classList.toggle('active', i + 1 === n));
+    document.querySelectorAll('.page-btn').forEach((b, i) => {
+        b.classList.toggle('active', i + 1 === n);
+        b.setAttribute('aria-selected', String(i + 1 === n));
+    });
     renderActivePage();
     _renderWordListAndStatus();  // refresh word-list status dots to reflect the new active page
 }
@@ -667,7 +670,7 @@ function _updateProBadge() {
     if (!badge) return;
     const tier = licenseManager.tier;
     if (tier === 'free') {
-        badge.textContent = 'Upgrade';
+        badge.textContent = 'Pro';   // short, so the brand band stays on one row (title carries "Upgrade to Pro")
         badge.classList.remove('pro-badge--active');
     } else {
         const label = (TIERS[tier] || TIERS.free).label;
