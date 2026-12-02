@@ -162,7 +162,9 @@ or *Print PDF*.
 
 ### Preview toolbar (`.preview-toolbar`)
 `var(--bg-panel)`, bottom border, `var(--shadow-sm)`, `padding: 10px 20px 10px
-68px`, flex row, page tabs centred, tool cluster on the right. The row has
+68px`, `min-height: 65px` (so the 40 px toggle at `top: 12px` is centred even
+when a product shows no page tabs), flex row, page tabs centred, tool cluster
+on the right. The row has
 `flex-wrap: wrap; gap: 10px 16px` so that, when a wide sidebar leaves the
 preview narrow, the tool cluster drops to a second row instead of running off
 the screen; `.page-btn` is `white-space: nowrap`.

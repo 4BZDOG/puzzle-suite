@@ -1023,6 +1023,7 @@ body.sidebar-closed .toggle-sidebar {
 .preview-toolbar {
     background: var(--bg-panel);
     border-bottom: 1px solid var(--border);
+    min-height: 65px;
     padding: 10px 20px 10px 68px;   /* left clears the sidebar toggle */
     display: flex;
     /* Wraps the zoom group onto a second row rather than pushing it off-screen
