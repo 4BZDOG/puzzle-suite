@@ -32,6 +32,36 @@
       "name": "licence key tab",
       "setup": "window.openLicenseModal(); window._switchLicTab('key')",
       "scope": "#license-modal-overlay"
+    },
+    {
+      "name": "paper: vocabulary",
+      "setup": "window.showPage(1); window.resetZoom();",
+      "scope": ".viewport",
+      "paper": true
+    },
+    {
+      "name": "paper: word search",
+      "setup": "window.showPage(2); window.resetZoom();",
+      "scope": ".viewport",
+      "paper": true
+    },
+    {
+      "name": "paper: crossword",
+      "setup": "window.showPage(3); window.resetZoom();",
+      "scope": ".viewport",
+      "paper": true
+    },
+    {
+      "name": "paper: word scramble",
+      "setup": "window.showPage(4); window.resetZoom();",
+      "scope": ".viewport",
+      "paper": true
+    },
+    {
+      "name": "paper: answer key",
+      "setup": "window.showPage(5); window.resetZoom();",
+      "scope": ".viewport",
+      "paper": true
     }
   ]
 }

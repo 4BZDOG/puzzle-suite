@@ -290,7 +290,7 @@ export function drawNotes(ctx, notesList, startY, pScale) {
                 // leave the same gap before the definition.
                 setFontSafe(doc, pdfFont, 'bold');
                 doc.setFontSize(fontPt);
-                doc.setTextColor(99, 102, 241);
+                doc.setTextColor(79, 70, 229);
                 doc.text(r.prefix.trimEnd(), defX + prefixCol - 1.0, base, { align: 'right' });
             }
             setFontSafe(doc, pdfFont, 'normal');
@@ -380,10 +380,10 @@ export function drawMasterKeyPage(ctx, fullTitle, subText, currentPuzzleData, se
 
         setFontSafe(doc, pdfFont, 'bold');
         doc.setFontSize(10 * pScale);
-        doc.setTextColor(99, 102, 241);
+        doc.setTextColor(79, 70, 229);
         doc.text(title, box.x + 5 * pScale, box.y + 8 * pScale);
 
-        doc.setDrawColor(99, 102, 241);
+        doc.setDrawColor(79, 70, 229);
         doc.setLineWidth(0.15);
         doc.line(box.x + 5 * pScale, box.y + 11 * pScale, box.x + box.w - 5 * pScale, box.y + 11 * pScale);
 

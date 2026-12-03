@@ -14,7 +14,7 @@ the `<script src="bundle.js?v=…">` tag automatically. No manual bump needed.
 npm run test:pdf               # PDF layout regression tests (headless, no browser)
 npm run test:pdf -- --write    # …and write sample PDFs to tests/__out__/
 npm run lint                   # eslint (CI runs with --max-warnings 0)
-npm run check:css              # esbuild parses puzzle-suite.css; fails on any syntax problem
+npm run check:css              # esbuild parses puzzle-suite.css + shared tokens match DESIGN.md
 npm run check:contrast         # build, then light+dark WCAG check in Chromium (incl. modals)
 ```
 `tests/pdfLayout.test.mjs` drives the real drawers with real generated puzzle
@@ -70,9 +70,15 @@ repo only together with the other two, and update `DESIGN.md` in all three.
 bright hues for icons, dots and borders and give text a darker light-mode shade.
 Inputs, selects and textareas take `var(--border-control)` and switch / slider
 tracks `var(--track-bg)` (3:1 against the panel, WCAG 1.4.11); `var(--border)`
-(~1.5:1) is for decorative rules and card outlines only. `tools/contrast-check.mjs`
-and `tools/css-check.mjs` are identical in all three repos and run in CI on every
-PR; repo-specific scenarios (modals to open) live in `tools/contrast-check.config.json`.
+(~1.5:1) is for decorative rules and card outlines only. `tools/contrast-check.mjs`,
+`tools/css-check.mjs` and `tools/tokens-check.mjs` are identical in all three repos
+and run in CI on every PR (`check:css` runs the last two: the token block must match
+`DESIGN.md` byte for byte). Repo-specific scenarios (modals to open, and `"paper": true`
+scans of each preview page) live in `tools/contrast-check.config.json`.
+**Print colour** (`DESIGN.md` §4): every piece of text on the sheet, preview or PDF,
+reaches 4.5:1, because schools print in greyscale. Bright accents stay on bars,
+rules and fills; text in that hue uses the 700 shade. Paper text uses literal
+colours, never shell tokens such as `--text-muted`, which turn pale in dark mode.
 
 ### DOM ↔ State sync
 | Direction | Function | When |
@@ -203,7 +209,7 @@ session, so a localStorage entry written while the old toggle was on cannot
 resurrect the split.
 
 ### Shared PDF primitives (`pdf/pdfHelpers.js`)
-- `PALETTE` — one colour language: `example` (blue) for scaffolding, `key` (crimson) for teacher answers
+- `PALETTE` — one colour language: `example` (blue `#1d4ed8`) for scaffolding, `key` (crimson) for teacher answers. Every text colour on the sheet reaches 4.5:1 so it survives greyscale printing; the chip accents in `core/pageMeta.js` are the 700 shades for the same reason (white chip text on them is ≥ 4.9:1)
 - `setFontSafe` / `resolveStyle` / `hasFontStyle` — **never** call `doc.setFont(font, style)` directly. Custom fonts are registered in `normal` and `bold` only; asking jsPDF for a style a font lacks makes it silently fall back to **Times**, which is what used to put a Times-italic subtitle under an Inter title.
 - `drawCapsule` — stadium outline along a word path, built as a real polygon so it can be stroked without painting over grid lines or letters. Used for the student's worked example (blue) and every word-search solution on the key (crimson).
 - `drawExamplePill` / `examplePillWidth` / `placeExamplePill` — the single EXAMPLE marker used by all four activities. Always reserve `examplePillWidth()` when wrapping the text it will sit beside.
@@ -600,7 +606,7 @@ Status dots reflect placement in the currently-visible puzzle page.
 - **Row numbers (PDF)**: vocabulary numbers are right-aligned to one edge, so `9.` and `10.` keep the same gap to the term.
 - **Header**: `.brand-actions button` (36 × 36) squashed the Upgrade pill under the version tag. The pill sizes to its label and the row wraps.
 - **Sidebar toggle**: the round FAB sat on top of Regenerate. It now rides the sidebar edge (`left: calc(var(--sidebar-width) + 12px)`) and drops to the corner when closed.
-- **Preview zoom** (`ui/zoom.js`): a CSS transform does not change the layout box, so zoom > 100 % clipped the sheet's left edge and zoom < 100 % left dead scroll. `applyZoom()` adds compensating margins; `.viewport` uses `safe center`; the percentage readout toggles 100 % / whole page in view (uncapped, width-only on phones; decided by `fitMode`, not the number — a fit capped at 100 % made the click a no-op on wide screens). Zoom range is 25–200 %.
+- **Preview zoom** (`ui/zoom.js`): a CSS transform does not change the layout box, so zoom > 100 % clipped the sheet's left edge and zoom < 100 % left dead scroll. `applyZoom()` adds compensating margins; `.viewport` uses `safe center`; the percentage readout toggles 100 % / whole page in view (uncapped, width-only on phones; decided by `fitMode`, not the number — a fit capped at 100 % made the click a no-op on wide screens). Zoom range is 25–200 %. Whole-page mode leaves no bottom gap (so no scrollbar), and `+`/`−` step from the zoom on screen and leave it, so the fitted zoom is never saved as the preferred zoom.
 - **Small screens**: `.page { flex-shrink: 0 }` (a sheet shrank and reflowed to one word per line), the sidebar starts closed at load, the page tabs scroll horizontally, and the sheet starts fitted to the viewport. Mobile rules live in `@layer pages` because the base media query is there and layer order beats specificity.
 - **Word list**: the word and clue cells have `min-width: 0` (a named cell class each), so a narrow sidebar no longer clips the word ("GALAX"); the clue gets a `title` tooltip for its full text.
 

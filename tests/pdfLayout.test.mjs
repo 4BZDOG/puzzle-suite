@@ -1040,7 +1040,7 @@ function pillCollisions(log) {
     check('the shared module agrees with what was drawn',
         metaFor('notes', true).label === 'MATCHING' &&
         metaFor('notes', false).label === 'VOCABULARY' &&
-        toHex(metaFor('notes', false).accent) === '#6366f1');
+        toHex(metaFor('notes', false).accent) === '#4f46e5');
 }
 
 // =============================================================

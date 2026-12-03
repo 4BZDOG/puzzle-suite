@@ -18,9 +18,9 @@
    ============================================================ */
 @layer base {
 
+/* === SHARED SHELL TOKENS v3 — identical in maths-suite, puzzle-suite,
+       sudoku-print-studio. See DESIGN.md before changing. === */
 :root {
-    /* === SHARED SHELL TOKENS v3 — identical in maths-suite, puzzle-suite,
-           sudoku-print-studio. See DESIGN.md before changing. === */
     --primary: #4f46e5;
     --primary-hover: #4338ca;
     --primary-light: #e0e7ff;
@@ -46,9 +46,28 @@
     --shadow-paper: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
 
     --brand-gradient: linear-gradient(150deg, #4338ca 0%, #4f46e5 55%, #5b5cf6 100%);
-    /* === END SHARED SHELL TOKENS v3 === */
+}
+[data-theme="dark"] {
+    --primary: #818cf8;
+    --primary-hover: #a5b4fc;
+    --primary-light: #3730a3;
+    --bg-app: #0f172a;
+    --bg-panel: #1e293b;
+    --border: #334155;
+    --text-main: #f8fafc;
+    --text-muted: #cbd5e1;
+    --input-bg: #0f172a;
+    --track-bg: #6b7a90;
+    --border-control: #6b7a90;
+    --hover-bg: rgba(255, 255, 255, .06);
+    --primary-fill: #4f46e5;        /* NOT --primary: white on #818cf8 is 2.98:1 */
+    --primary-fill-hover: #4338ca;
+    --brand-gradient: linear-gradient(150deg, #312e81 0%, #3730a3 55%, #4338ca 100%);
+}
+/* === END SHARED SHELL TOKENS v3 === */
 
-    /* Puzzle-specific tokens */
+/* Puzzle-specific tokens (outside the shared block). */
+:root {
     --user-font: 'Inter', sans-serif;
     --wm-opacity: 0.15;
     --global-font-scale: 1;
@@ -69,25 +88,6 @@
 
 /* Dark Mode Variables & Overrides */
 [data-theme="dark"] {
-    /* === SHARED SHELL TOKENS v3 (dark) — identical in maths-suite,
-           puzzle-suite, sudoku-print-studio. See DESIGN.md before changing. === */
-    --primary: #818cf8;
-    --primary-hover: #a5b4fc;
-    --primary-light: #3730a3;
-    --bg-app: #0f172a;
-    --bg-panel: #1e293b;
-    --border: #334155;
-    --text-main: #f8fafc;
-    --text-muted: #cbd5e1;
-    --input-bg: #0f172a;
-    --track-bg: #6b7a90;
-    --border-control: #6b7a90;
-    --hover-bg: rgba(255, 255, 255, .06);
-    --primary-fill: #4f46e5;        /* NOT --primary: white on #818cf8 is 2.98:1 */
-    --primary-fill-hover: #4338ca;
-    --brand-gradient: linear-gradient(150deg, #312e81 0%, #3730a3 55%, #4338ca 100%);
-    /* === END SHARED SHELL TOKENS v3 === */
-
     /* Puzzle-specific */
     --ws-bg-color: transparent;
     --cw-bg-color: transparent;
@@ -1253,7 +1253,7 @@ body.sidebar-closed .toggle-sidebar {
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #6366f1;
+    color: #4f46e5;
     font-family: var(--user-font);
     white-space: nowrap;
     align-self: flex-start;
@@ -1366,7 +1366,7 @@ body.sidebar-closed .toggle-sidebar {
 }
 [data-theme="dark"] .wb-item-example {
     background: #1e3a5f;
-    border-bottom-color: #2563eb;
+    border-bottom-color: #1d4ed8;
 }
 
 /* ---- Dark mode: example highlight cells ---- */
@@ -1559,7 +1559,7 @@ table.mode-cw td.cell.empty {
 
 .scramble-num {
     font-size: calc(0.85rem * var(--global-font-scale) * var(--page-scale));
-    color: var(--text-muted);
+    color: #64748b;   /* paper colour, not --text-muted (pale in dark mode) */
     min-width: 24px;
     flex-shrink: 0;
     font-weight: 500;
@@ -1610,7 +1610,7 @@ table.mode-cw td.cell.empty {
 
 .pdf-force-key .cell-char {
     opacity: 1 !important;
-    color: var(--danger) !important;
+    color: #dc143c !important;   /* the key crimson, as in the PDF; --danger #ef4444 is 3.6:1 */
     font-weight: bold;
 }
 
@@ -1696,7 +1696,7 @@ table.mode-cw td.cell.empty {
     /* Nudged clear of the number's corner, mirroring the PDF grid. */
     padding-top: 14%;
     font-weight: bold;
-    color: #2563eb;
+    color: #1d4ed8;
     font-size: 0.8em;
     pointer-events: none;
 }
@@ -1711,18 +1711,18 @@ table.mode-cw td.cell.empty {
    example does not look like a different layout. */
 .scramble-answer-filled {
     font-weight: bold;
-    color: #2563eb;
+    color: #1d4ed8;
     font-family: var(--user-font);
     font-size: calc(1rem * var(--global-font-scale) * var(--page-scale));
     flex: 1 1 auto;
     max-width: 200px;
     min-width: 60px;
-    border-bottom: 2px solid #2563eb;
+    border-bottom: 2px solid #1d4ed8;
     padding: 0 4px;
 }
 .scramble-example-label {
     font-size: calc(0.75rem * var(--global-font-scale) * var(--page-scale));
-    color: #2563eb;
+    color: #1d4ed8;
     white-space: nowrap;
     margin-left: 6px;
 }
@@ -1736,7 +1736,7 @@ table.mode-cw td.cell.empty {
     border-radius: 3px;
 }
 .wb-check-done {
-    color: #2563eb;
+    color: #1d4ed8;
     font-weight: bold;
     font-size: 1em;
     line-height: 1;
@@ -1828,11 +1828,11 @@ table.mode-cw td.cell.empty {
 .split-title {
     font-weight: bold;
     text-transform: uppercase;
-    color: var(--primary);
+    color: #4f46e5;   /* paper colour: the sheet stays white in dark mode */
     font-family: var(--user-font);
     margin-bottom: 8px;
     font-size: calc(0.8rem * var(--global-font-scale) * var(--page-scale));
-    border-bottom: 2px solid var(--primary);
+    border-bottom: 2px solid #4f46e5;
     display: inline-block;
     width: 100%;
 }
@@ -1888,9 +1888,9 @@ table.mode-cw td.cell.empty {
     font-weight: 700;
     letter-spacing: 0.04em;
     line-height: 1.5;
-    color: #2563eb;
+    color: #1d4ed8;
     background: #dbeafe;
-    border: 1px solid #2563eb;
+    border: 1px solid #1d4ed8;
     border-radius: 999px;
     padding: 0 6px;
     margin-left: 6px;
@@ -2278,7 +2278,7 @@ table.mode-cw td.cell.empty {
 
 /* The worked example's term row number is blue, as in the PDF. */
 .notes-row.ex-term .notes-num {
-    color: #2563eb;
+    color: #1d4ed8;
 }
 
 .notes-box {
@@ -2320,7 +2320,7 @@ table.mode-cw td.cell.empty {
 .match-answer-filled {
     background: #dbeafe;
     border-color: #3b82f6;
-    color: #2563eb;
+    color: #1d4ed8;
 }
 
 .notes-word {
@@ -2406,7 +2406,7 @@ table.mode-cw td.cell.empty {
 }
 
 .notes-clue-length {
-    color: var(--text-muted);
+    color: #64748b;   /* paper colour, not --text-muted (pale in dark mode) */
     font-weight: 600;
     font-size: 0.9em;
     flex-shrink: 0;
