@@ -132,7 +132,7 @@ export function drawScramble(ctx, scrData, layout, isKey, showHint, pScale) {
             if (showHint) {
                 setFontSafe(doc, pdfFont, 'normal');
                 doc.setFontSize(9 * pScale);
-                doc.setTextColor(150, 150, 150);
+                doc.setTextColor(100, 116, 139);   // slate 500: 4.8:1, survives greyscale print
                 doc.text(`(${s.original[0]}...)`, lineEndX + 2 * scale, cy);
             }
         }

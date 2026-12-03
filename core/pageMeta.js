@@ -11,10 +11,10 @@ export const toHex = ([r, g, b]) =>
     '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
 
 export const PAGE_META = {
-    notes: { label: 'VOCABULARY',    accent: [99, 102, 241],  icon: 'notes' },
-    ws:    { label: 'WORD SEARCH',   accent: [13, 148, 136],  icon: 'search' },
+    notes: { label: 'VOCABULARY',    accent: [79, 70, 229],   icon: 'notes' },
+    ws:    { label: 'WORD SEARCH',   accent: [15, 118, 110],  icon: 'search' },
     cw:    { label: 'CROSSWORD',     accent: [124, 58, 237],  icon: 'crossword' },
-    scr:   { label: 'WORD SCRAMBLE', accent: [217, 119, 6],   icon: 'scramble' },
+    scr:   { label: 'WORD SCRAMBLE', accent: [180, 83, 9],    icon: 'scramble' },
     key:   { label: 'ANSWER KEY',    accent: [220, 20, 60],   icon: 'notes' },
 };
 

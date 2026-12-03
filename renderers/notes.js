@@ -83,7 +83,7 @@ export function renderNotes(container, puzzleData, words, settings, onUpdateWord
             // pill alone — unless the term column is hidden (a real task).
             if (isExDef) {
                 if (!settings.notesConfig.showTerm) {
-                    htmlStr += ` <b style="color:#2563eb">${escapeHTML(w.term)}</b>`;
+                    htmlStr += ` <b style="color:#1d4ed8">${escapeHTML(w.term)}</b>`;
                 }
                 htmlStr += ' <span class="example-pill">EXAMPLE</span>';
             }

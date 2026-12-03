@@ -16,7 +16,7 @@ export const PALETTE = {
     muted:      [100, 116, 139], // labels, captions
     rule:       [203, 213, 225], // hairline rules
     band:       [248, 250, 252], // zebra banding
-    example:    [37, 99, 235],   // the single example accent (blue)
+    example:    [29, 78, 216],   // the single example accent (blue)
     exampleBg:  [219, 234, 254],
     key:        [220, 20, 60],   // teacher-key accent (crimson)
     keyBg:      [254, 226, 226],
@@ -462,7 +462,7 @@ export function drawHeader(ctx, fullTitle, subText, instructions, isKey, setIndi
     if (badge) {
         setFontSafe(doc, pdfFont, 'bold');
         doc.setFontSize(badgeFs);
-        doc.setTextColor(...(isKey ? PALETTE.key : [99, 102, 241]));
+        doc.setTextColor(...(isKey ? PALETTE.key : [79, 70, 229]));
         doc.text(badge, endX, titleY, { align: 'right' });
     }
 

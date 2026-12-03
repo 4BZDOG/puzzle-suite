@@ -127,7 +127,7 @@ export function drawWordSearch(ctx, wsData, layout, wordsList, showClues, isKey,
                 } else {
                     // Rings carry the answer, so fillers only need to recede
                     // a little — not vanish. (Was 200; unreadable in print.)
-                    doc.setTextColor(hasPaths ? 130 : 165);
+                    doc.setTextColor(hasPaths ? 118 : 165);   // 118 = #767676, 4.5:1
                     doc.setFont('courier', 'normal');
                 }
             } else {

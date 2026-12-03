@@ -9,15 +9,22 @@ import { state, setZoom } from '../core/state.js';
 import { saveState } from '../core/storage.js';
 
 const MIN = 0.25, MAX = 2;
-let fitMode = false;   // true → keep the sheet fitted to the viewport width
+// true → show the whole sheet. Fit mode never writes state.currentZoom, so only
+// a zoom the user chose with +/- (or 100 %) is ever saved: a whole-page zoom used
+// to be persisted as the preferred zoom by the next unrelated settings save.
+let fitMode = false;
+
+const effective = () => (fitMode ? fitZoom() : state.currentZoom);
 
 export function applyZoom() {
-    const z = state.currentZoom;
+    const z = effective();
     document.querySelectorAll('.page').forEach(p => {
         p.style.transform = `scale(${z})`;
-        const w = p.offsetWidth, h = p.offsetHeight;
+        // Fit mode drops the 40 px gap below the sheet: the viewport padding
+        // frames it, and the gap made "whole page" overflow by 40 px (scrollbar).
+        const w = p.offsetWidth, h = p.offsetHeight, gap = fitMode ? 0 : 40;
         p.style.marginInline = `${((z - 1) * w) / 2}px`;
-        p.style.marginBottom = `${40 + (z - 1) * h}px`;
+        p.style.marginBottom = `${gap + (z - 1) * h}px`;
     });
     const lbl = document.getElementById('zoom-level');
     if (lbl) lbl.textContent = Math.round(z * 100) + '%';
@@ -43,13 +50,14 @@ function fitZoom() {
 
 export function fitZoomToPage() {
     fitMode = true;
-    state.currentZoom = fitZoom();
     applyZoom();
 }
 
 export function adjustZoom(delta) {
+    // Step from what is on screen, then leave fit mode.
+    const base = effective();
     fitMode = false;
-    setZoom(Math.max(MIN, Math.min(MAX, state.currentZoom + delta)));
+    setZoom(Math.max(MIN, Math.min(MAX, Math.round((base + delta) * 100) / 100)));
     applyZoom();
     saveState();
 }

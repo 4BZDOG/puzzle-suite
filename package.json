@@ -8,7 +8,7 @@
     "start": "python3 -m http.server 8082",
     "test:pdf": "node tests/pdfLayout.test.mjs",
     "lint": "eslint .",
-    "check:css": "node tools/css-check.mjs puzzle-suite.css",
+    "check:css": "node tools/css-check.mjs puzzle-suite.css && node tools/tokens-check.mjs puzzle-suite.css",
     "check:contrast": "bash build.sh && node tools/contrast-check.mjs"
   },
   "devDependencies": {
