@@ -30,10 +30,10 @@ export function applyZoom() {
 function fitZoom() {
     const vp = document.querySelector('.viewport');
     const pg = document.querySelector('.page.visible') || document.querySelector('.page');
-    if (!vp || !pg || !pg.offsetWidth) return 1;
+    if (!vp || !pg || !pg.offsetWidth || !pg.offsetHeight) return 1;
     const cs = getComputedStyle(vp);
-    const availW = vp.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    const availH = vp.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const availW = vp.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    const availH = vp.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
     const byWidth = availW / pg.offsetWidth;
     // On a narrow (phone) screen fit the width only, so the page stays readable
     // and scrolls vertically; elsewhere fit the whole page.

@@ -2523,7 +2523,7 @@ table.mode-cw td.cell.empty {
     width: 100%;
     padding: 10px 16px;
     margin-top: 8px;
-    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
     color: #fff;
     border: none;
     border-radius: var(--radius);
@@ -2539,7 +2539,7 @@ table.mode-cw td.cell.empty {
 .ai-badge {
     font-size: 0.65rem;
     font-weight: 700;
-    background: rgba(255,255,255,0.25);
+    background: rgba(15,23,42,0.28);   /* a light chip on the purple button left white text at 3.6:1 */
     padding: 2px 6px;
     border-radius: 4px;
     letter-spacing: 0.06em;
@@ -2875,7 +2875,7 @@ table.mode-cw td.cell.empty {
     top: -10px;
     left: 50%;
     transform: translateX(-50%);
-    background: var(--primary, #4f46e5);
+    background: var(--primary-fill);
     color: #fff;
     font-size: 0.68rem;
     font-weight: 700;
