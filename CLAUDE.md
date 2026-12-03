@@ -58,9 +58,13 @@ CSS custom properties used throughout:
 ### Shared app shell (`DESIGN.md`)
 The sidebar, brand band, nav tabs, preview toolbar, zoom group and sidebar
 toggle follow `DESIGN.md`, which is **identical in maths-suite, puzzle-suite
-and sudoku-print-studio**. The `SHARED SHELL TOKENS v1` block at the top of the
+and sudoku-print-studio**. The `SHARED SHELL TOKENS v2` block at the top of the
 CSS must stay byte-identical across the three repos. Change the shell in one
 repo only together with the other two, and update `DESIGN.md` in all three.
+**Contrast**: white text or icons sit on `var(--primary-fill)`, never on
+`var(--primary)` (dark-mode `--primary` is the light `#818cf8`: white on it is
+2.98:1). Product colours used as small text need ≥ 4.5:1 in both themes — keep
+bright hues for icons, dots and borders and give text a darker light-mode shade.
 
 ### DOM ↔ State sync
 | Direction | Function | When |
