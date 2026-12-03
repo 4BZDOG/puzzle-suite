@@ -163,7 +163,7 @@ function _bankLayout(ctx, scrData, availW, pScale) {
 /** Framed WORD BANK box at the foot of the page. */
 function _drawBank(ctx, bank, x, y, w, pScale) {
     const { doc, pdfFont, scale } = ctx;
-    const { words, cols, rows, rowH, colW } = bank;
+    const { words, rows, rowH, colW } = bank;
 
     doc.setDrawColor(...PALETTE.rule);
     doc.setLineWidth(0.4);

@@ -19,7 +19,7 @@
 @layer base {
 
 :root {
-    /* === SHARED SHELL TOKENS v2 — identical in maths-suite, puzzle-suite,
+    /* === SHARED SHELL TOKENS v3 — identical in maths-suite, puzzle-suite,
            sudoku-print-studio. See DESIGN.md before changing. === */
     --primary: #4f46e5;
     --primary-hover: #4338ca;
@@ -32,7 +32,8 @@
     --danger: #ef4444;
     --success: #10b981;
     --input-bg: #f8fafc;
-    --track-bg: #cbd5e1;
+    --track-bg: #7c8aa0;          /* switch/slider tracks: 3:1 on panel */
+    --border-control: #7c8aa0;     /* input/select/textarea edges: 3:1 */
     --hover-bg: rgba(15, 23, 42, .05);
     --primary-fill: #4f46e5;        /* fills under white text/icons */
     --primary-fill-hover: #4338ca;
@@ -45,7 +46,7 @@
     --shadow-paper: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
 
     --brand-gradient: linear-gradient(150deg, #4338ca 0%, #4f46e5 55%, #5b5cf6 100%);
-    /* === END SHARED SHELL TOKENS v2 === */
+    /* === END SHARED SHELL TOKENS v3 === */
 
     /* Puzzle-specific tokens */
     --user-font: 'Inter', sans-serif;
@@ -68,7 +69,7 @@
 
 /* Dark Mode Variables & Overrides */
 [data-theme="dark"] {
-    /* === SHARED SHELL TOKENS v2 (dark) — identical in maths-suite,
+    /* === SHARED SHELL TOKENS v3 (dark) — identical in maths-suite,
            puzzle-suite, sudoku-print-studio. See DESIGN.md before changing. === */
     --primary: #818cf8;
     --primary-hover: #a5b4fc;
@@ -79,12 +80,13 @@
     --text-main: #f8fafc;
     --text-muted: #cbd5e1;
     --input-bg: #0f172a;
-    --track-bg: #475569;
+    --track-bg: #6b7a90;
+    --border-control: #6b7a90;
     --hover-bg: rgba(255, 255, 255, .06);
     --primary-fill: #4f46e5;        /* NOT --primary: white on #818cf8 is 2.98:1 */
     --primary-fill-hover: #4338ca;
     --brand-gradient: linear-gradient(150deg, #312e81 0%, #3730a3 55%, #4338ca 100%);
-    /* === END SHARED SHELL TOKENS v2 === */
+    /* === END SHARED SHELL TOKENS v3 === */
 
     /* Puzzle-specific */
     --ws-bg-color: transparent;
@@ -111,7 +113,7 @@
 [data-theme="dark"] textarea {
     background: var(--input-bg);
     color: #f8fafc;
-    border-color: var(--border);
+    border-color: var(--border-control);
 }
 
 [data-theme="dark"] .wm-row:hover {
@@ -470,7 +472,7 @@ select,
 textarea {
     width: 100%;
     padding: 10px 12px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-control);
     border-radius: 8px;
     font-size: 0.9rem;
     background: var(--input-bg);
@@ -1955,7 +1957,7 @@ table.mode-cw td.cell.empty {
     margin-bottom: 20px;
     width: 100%;
     padding: 16px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-control);
     border-radius: 8px;
     font-family: monospace;
     font-size: 0.9rem;

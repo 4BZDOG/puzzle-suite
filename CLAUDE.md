@@ -13,6 +13,9 @@ the `<script src="bundle.js?v=…">` tag automatically. No manual bump needed.
 ```bash
 npm run test:pdf               # PDF layout regression tests (headless, no browser)
 npm run test:pdf -- --write    # …and write sample PDFs to tests/__out__/
+npm run lint                   # eslint (CI runs with --max-warnings 0)
+npm run check:css              # esbuild parses puzzle-suite.css; fails on any syntax problem
+npm run check:contrast         # build, then light+dark WCAG check in Chromium (incl. modals)
 ```
 `tests/pdfLayout.test.mjs` drives the real drawers with real generated puzzle
 data and asserts on where things landed: crossword on one page, pages filled
@@ -58,13 +61,18 @@ CSS custom properties used throughout:
 ### Shared app shell (`DESIGN.md`)
 The sidebar, brand band, nav tabs, preview toolbar, zoom group and sidebar
 toggle follow `DESIGN.md`, which is **identical in maths-suite, puzzle-suite
-and sudoku-print-studio**. The `SHARED SHELL TOKENS v2` block at the top of the
+and sudoku-print-studio**. The `SHARED SHELL TOKENS v3` block at the top of the
 CSS must stay byte-identical across the three repos. Change the shell in one
 repo only together with the other two, and update `DESIGN.md` in all three.
 **Contrast**: white text or icons sit on `var(--primary-fill)`, never on
 `var(--primary)` (dark-mode `--primary` is the light `#818cf8`: white on it is
 2.98:1). Product colours used as small text need ≥ 4.5:1 in both themes — keep
 bright hues for icons, dots and borders and give text a darker light-mode shade.
+Inputs, selects and textareas take `var(--border-control)` and switch / slider
+tracks `var(--track-bg)` (3:1 against the panel, WCAG 1.4.11); `var(--border)`
+(~1.5:1) is for decorative rules and card outlines only. `tools/contrast-check.mjs`
+and `tools/css-check.mjs` are identical in all three repos and run in CI on every
+PR; repo-specific scenarios (modals to open) live in `tools/contrast-check.config.json`.
 
 ### DOM ↔ State sync
 | Direction | Function | When |
@@ -500,7 +508,9 @@ Three settings control how much help a worksheet gives; all three flow through
 ---
 
 ## Deployment
-GitHub Actions (`.github/workflows/deploy.yml`) auto-deploys on every push to `main`:
+GitHub Actions (`.github/workflows/deploy.yml`) runs lint, the CSS check,
+`test:pdf` and the contrast check on every pull request and push, and on `main`
+(only after those pass) deploys:
 1. `bash build.sh` → stage `dist/` → deploy to GitHub Pages
 2. **Only runtime files are published** (`puzzle-suite.html`, `index.html`,
    `puzzle-suite.css`, `bundle.js`, `.nojekyll`). Internal docs (`CLAUDE.md`,

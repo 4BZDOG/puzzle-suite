@@ -377,7 +377,6 @@ function _drawFlow(ctx, ac, dn, x, y, colW, gut, fontPt, cols, exampleNum, pScal
  */
 export function drawCrosswordPage(ctx, cwData, layout, pScale, forceSplit = false) {
     if (!cwData || !cwData.placed.length) return { splitNeeded: false };
-    const { doc } = ctx;
     pScale = pScale || ctx.scale;
 
     const ac = cwData.placed.filter(w => w.dir === 'across').sort((a, b) => a.num - b.num);

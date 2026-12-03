@@ -46,7 +46,7 @@ export function loadRawState() {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(STORAGE_KEY_OLD);
         if (!raw) return null;
         return JSON.parse(raw);
-    } catch (e) {
+    } catch {
         localStorage.removeItem(STORAGE_KEY);
         showToast('Saved data was corrupted and has been reset.', 'error');
         return null;

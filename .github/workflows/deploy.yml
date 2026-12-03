@@ -1,10 +1,14 @@
-# Deploy Puzzle Suite to GitHub Pages
-# Triggers on every push to main, and can be run manually from the Actions tab.
+# Check, build & deploy Puzzle Suite to GitHub Pages.
+#   - Checks run on every pull request to main and on every push to main.
+#   - Build + deploy only run on main / manual dispatch, and only after the
+#     checks pass.
 
 name: Build & Deploy
 
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:          # allows manual runs from the GitHub Actions tab
 
@@ -13,15 +17,73 @@ permissions:
   pages: write
   id-token: write
 
-# Only one deployment runs at a time; a newer push cancels any in-progress run.
+# Serialise per ref: a newer commit on the same branch/PR cancels the older run,
+# but PR runs never cancel a main deploy (and vice versa).
 concurrency:
-  group: pages
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  # ── 1. Build ────────────────────────────────────────────────────────────────
+  # ── 1. Lint, CSS & PDF layout tests ─────────────────────────────────────────
+  # ESLint guards real-bug rules (no-undef, no-unused-vars, …); esbuild parses
+  # the CSS so a damaged rule cannot ship; tests/pdfLayout.test.mjs drives the
+  # real PDF drawers. Any failing blocks build + deploy.
+  test:
+    name: Lint & test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint -- --max-warnings 0
+
+      - name: CSS syntax check
+        run: npm run check:css
+
+      - name: PDF layout tests
+        run: npm run test:pdf
+
+  # ── 1b. Contrast ────────────────────────────────────────────────────────────
+  # Loads the built app in Chromium, light and dark, and fails on chrome text
+  # below WCAG AA or a field edge / switch track below 3:1. Shared with
+  # maths-suite and sudoku-print-studio (tools/contrast-check.mjs, DESIGN.md).
+  contrast:
+    name: Contrast check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build and check contrast
+        run: npm run check:contrast
+
+  # ── 2. Build ────────────────────────────────────────────────────────────────
   build:
     name: Build bundle
+    needs: [test, contrast]                       # only build if checks pass
+    if: github.event_name != 'pull_request'       # don't build/deploy PRs
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
@@ -52,10 +114,11 @@ jobs:
         with:
           path: 'dist'
 
-  # ── 2. Deploy ───────────────────────────────────────────────────────────────
+  # ── 3. Deploy ───────────────────────────────────────────────────────────────
   deploy:
     name: Deploy to GitHub Pages
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
