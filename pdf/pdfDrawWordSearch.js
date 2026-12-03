@@ -127,7 +127,9 @@ export function drawWordSearch(ctx, wsData, layout, wordsList, showClues, isKey,
                 } else {
                     // Rings carry the answer, so fillers only need to recede
                     // a little — not vanish. (Was 200; unreadable in print.)
-                    doc.setTextColor(hasPaths ? 118 : 165);   // 118 = #767676, 4.5:1
+                    // 118 = #767676, 4.5:1. Without rings (no word positions,
+                    // a fallback) the paler 165 is what marks the answer.
+                    doc.setTextColor(hasPaths ? 118 : 165);
                     doc.setFont('courier', 'normal');
                 }
             } else {
