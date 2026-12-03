@@ -1,0 +1,37 @@
+{
+  "root": ".",
+  "page": "puzzle-suite.html",
+  "settle": 2000,
+  "skip": [],
+  "allow": [
+    {
+      "selector": ".wm-input",
+      "reason": "word-list cells are inline-edit text in a ruled table: the word and its definition identify each cell, and the focused cell gets the focus ring"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "main"
+    },
+    {
+      "name": "import modal",
+      "setup": "window.openModal()",
+      "scope": "#modal-overlay"
+    },
+    {
+      "name": "AI modal",
+      "setup": "window.openAIModal()",
+      "scope": "#ai-modal-overlay"
+    },
+    {
+      "name": "licence modal",
+      "setup": "window.openLicenseModal()",
+      "scope": "#license-modal-overlay"
+    },
+    {
+      "name": "licence key tab",
+      "setup": "window.openLicenseModal(); window._switchLicTab('key')",
+      "scope": "#license-modal-overlay"
+    }
+  ]
+}
