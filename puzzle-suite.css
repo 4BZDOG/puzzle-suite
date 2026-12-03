@@ -2210,7 +2210,7 @@ table.mode-cw td.cell.empty {
 .btn-remove-watermark {
     margin-top: 16px;
     width: 100%;
-    color: var(--danger);
+    color: #b91c1c;   /* var(--danger) #ef4444 is 3.8:1 on white */
     background: transparent;
     border: 1px solid #fecaca;
     border-radius: 8px;
@@ -2223,6 +2223,9 @@ table.mode-cw td.cell.empty {
 .btn-remove-watermark:hover {
     background: #fef2f2;
 }
+[data-theme="dark"] .btn-remove-watermark { color: #f87171; }   /* 3.9:1 at #ef4444 */
+.required-mark { color: #b91c1c; }   /* var(--danger) is 3.8:1 on white */
+[data-theme="dark"] .required-mark { color: #f87171; }
 
 /* One first-line grid for every row. The number, the term and the definition
    each start with the same top inset (the .notes-editable padding + border,
@@ -2784,7 +2787,7 @@ table.mode-cw td.cell.empty {
     text-transform: uppercase;
     letter-spacing: 0.05em;
 }
-.lic-tier--free   { background: #f1f5f9; color: #64748b; }
+.lic-tier--free   { background: #f1f5f9; color: #475569; }
 .lic-tier--pro    { background: #eef2ff; color: #4338ca; }
 .lic-email { color: var(--text-muted, #64748b); font-size: 0.8rem; font-weight: 400; margin-left: 8px; }
 
