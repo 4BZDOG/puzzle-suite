@@ -98,8 +98,8 @@ function _drawBank(ctx, cwData, x, y, w, pScale) {
     const { doc, pdfFont } = ctx;
     const { words, rows, colW } = _bankLayout(ctx, cwData, w, pScale);
 
-    doc.setDrawColor(...PALETTE.rule);
-    doc.setLineWidth(0.2);
+    doc.setDrawColor(160);
+    doc.setLineWidth(0.25);
     doc.line(x, y - 3, x + w, y - 3);
     setFontSafe(doc, pdfFont, 'bold');
     doc.setFontSize(8 * pScale);

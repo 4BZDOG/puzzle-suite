@@ -125,14 +125,14 @@ export function drawScramble(ctx, scrData, layout, isKey, showHint, pScale) {
             drawExamplePill(doc, pillRight, cy, { pScale, pdfFont, align: 'right' });
             doc.setTextColor(...PALETTE.ink);
         } else {
-            doc.setDrawColor(180, 180, 180);
+            doc.setDrawColor(110, 110, 110);   // the line a student writes on: was 2.3:1
             doc.setLineWidth(0.3);
             doc.line(lineStartX, cy + 2 * scale, lineEndX, cy + 2 * scale);
 
             if (showHint) {
                 setFontSafe(doc, pdfFont, 'normal');
                 doc.setFontSize(9 * pScale);
-                doc.setTextColor(100, 116, 139);   // slate 500: 4.8:1, survives greyscale print
+                doc.setTextColor(...PALETTE.muted);   // slate 500: 4.8:1, survives greyscale print
                 doc.text(`(${s.original[0]}...)`, lineEndX + 2 * scale, cy);
             }
         }
@@ -165,7 +165,7 @@ function _drawBank(ctx, bank, x, y, w, pScale) {
     const { doc, pdfFont, scale } = ctx;
     const { words, rows, rowH, colW } = bank;
 
-    doc.setDrawColor(...PALETTE.rule);
+    doc.setDrawColor(160);
     doc.setLineWidth(0.4);
     doc.setFillColor(...PALETTE.band);
     doc.roundedRect(x, y, w, bank.height - 2 * scale, 2, 2, 'FD');

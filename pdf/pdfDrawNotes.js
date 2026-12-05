@@ -208,7 +208,7 @@ export function drawNotes(ctx, notesList, startY, pScale) {
     // banded row cannot paint over the rule above it.
     let pendingRules = [];
     const flushRules = () => {
-        doc.setDrawColor(...PALETTE.rule);
+        doc.setDrawColor(175);          // row rule that still prints on a greyscale laser
         doc.setLineWidth(0.2);
         pendingRules.forEach(y => doc.line(MARGIN, y, PAGE_WIDTH - MARGIN, y));
         pendingRules = [];
@@ -290,7 +290,7 @@ export function drawNotes(ctx, notesList, startY, pScale) {
                 // leave the same gap before the definition.
                 setFontSafe(doc, pdfFont, 'bold');
                 doc.setFontSize(fontPt);
-                doc.setTextColor(79, 70, 229);
+                doc.setTextColor(...PALETTE.print);
                 doc.text(r.prefix.trimEnd(), defX + prefixCol - 1.0, base, { align: 'right' });
             }
             setFontSafe(doc, pdfFont, 'normal');
@@ -372,19 +372,19 @@ export function drawMasterKeyPage(ctx, fullTitle, subText, currentPuzzleData, se
     });
 
     const drawBoxTitle = (title, box) => {
-        doc.setLineDashPattern([2, 2], 0);
-        doc.setDrawColor(200);
-        doc.setLineWidth(0.15);
+        // Solid mid-grey frame: the 0.15 mm dashed #c8c8c8 one dropped out
+        // on a greyscale laser. Headings in black ink, not indigo.
+        doc.setDrawColor(150);
+        doc.setLineWidth(0.25);
         doc.roundedRect(box.x, box.y, box.w, box.h, 4, 4, 'S');
-        doc.setLineDashPattern([], 0);
 
         setFontSafe(doc, pdfFont, 'bold');
         doc.setFontSize(10 * pScale);
-        doc.setTextColor(79, 70, 229);
+        doc.setTextColor(...PALETTE.print);
         doc.text(title, box.x + 5 * pScale, box.y + 8 * pScale);
 
-        doc.setDrawColor(79, 70, 229);
-        doc.setLineWidth(0.15);
+        doc.setDrawColor(...PALETTE.print);
+        doc.setLineWidth(0.3);
         doc.line(box.x + 5 * pScale, box.y + 11 * pScale, box.x + box.w - 5 * pScale, box.y + 11 * pScale);
 
         return { x: box.x + 5 * pScale, y: box.y + 15 * pScale, w: box.w - 10 * pScale, h: box.h - (15 * pScale + 5) };

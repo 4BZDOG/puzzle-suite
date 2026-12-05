@@ -83,7 +83,7 @@ export function drawWordSearch(ctx, wsData, layout, wordsList, showClues, isKey,
 
     // ---- Layer 2: cell borders ----
     if (!isKey && showInternalGrid) {
-        doc.setDrawColor(220);
+        doc.setDrawColor(170);
         doc.setLineWidth(0.3);
         for (let y = 0; y < wsData.size; y++) {
             for (let x = 0; x < wsData.size; x++) {
@@ -92,8 +92,8 @@ export function drawWordSearch(ctx, wsData, layout, wordsList, showClues, isKey,
         }
     }
     if (isKey) {
-        doc.setDrawColor(190);
-        doc.setLineWidth(0.15);
+        doc.setDrawColor(160);
+        doc.setLineWidth(0.2);
         for (let y = 0; y < wsData.size; y++) {
             for (let x = 0; x < wsData.size; x++) {
                 doc.rect(ox + x * cSize, oy + y * cSize, cSize, cSize, 'S');
@@ -155,8 +155,8 @@ export function drawWordSearch(ctx, wsData, layout, wordsList, showClues, isKey,
     doc.setFontSize(9 * pScale);
     doc.setTextColor(...PALETTE.muted);
     doc.text('FIND THESE WORDS:', bankX, bankY);
-    doc.setDrawColor(200);
-    doc.setLineWidth(0.15);
+    doc.setDrawColor(120);
+    doc.setLineWidth(0.3);
     doc.line(bankX, bankY + 2 * pScale, bankX + bankW, bankY + 2 * pScale);
 
     const listStartY = bankY + 6 * pScale;
@@ -192,7 +192,7 @@ export function drawWordSearch(ctx, wsData, layout, wordsList, showClues, isKey,
             doc.line(cx + sq * 0.42, boxY + sq * 0.80, cx + sq * 0.85, boxY + sq * 0.20);
             doc.setTextColor(...PALETTE.example);
         } else {
-            doc.setDrawColor(150);
+            doc.setDrawColor(85);
             doc.setLineWidth(0.3);
             doc.rect(cx, boxY, sq, sq, 'S');
             doc.setTextColor(...PALETTE.ink);
