@@ -152,11 +152,19 @@
 }
 
 .page .cell,
-.page .notes-text,
-.page .disp-title,
+.page .notes-text {
+    color: #0f172a !important;
+}
+
+/* Paper text uses literal print colours (the sheet stays white in dark mode):
+   title #111, everything secondary #555 — mirrors PALETTE.print/printMuted. */
+.page .disp-title {
+    color: #111 !important;
+}
+
 .page .disp-sub,
 .page .disp-instruction {
-    color: #0f172a !important;
+    color: #555 !important;
 }
 
 * {
@@ -1175,8 +1183,10 @@ body.sidebar-closed .toggle-sidebar {
     width: 100%;
 }
 
+/* First-of-set head: a 2 px (0.53 mm, 1.5 pt) black rule. Running heads on
+   later sheets use the 1 px rule below, as drawHeader() does for slim heads. */
 .header {
-    border-bottom: 2px solid #000;
+    border-bottom: 2px solid #111;
     padding-bottom: 10px;
     margin-bottom: 0;
     display: flex;
@@ -1185,14 +1195,32 @@ body.sidebar-closed .toggle-sidebar {
     flex-shrink: 0;
 }
 
+/* Worksheet title in the display voice: bold italic capitals (the PDF shears
+   them; the browser's italic is the closest match). */
 .title-block h1 {
     margin: 0;
     font-size: calc(2.4rem * var(--global-font-scale) * var(--page-scale) * var(--title-scale, 1));
     text-transform: uppercase;
     line-height: 1;
     font-family: var(--user-font);
-    color: #000;
-    letter-spacing: -0.02em;
+    font-weight: 800;
+    font-style: italic;
+    color: #111;
+    letter-spacing: 0.02em;
+}
+
+/* Running heads (any sheet with a slim NAME row) drop to a smaller title with
+   no subtitle, and a 1 px rule, as the PDF's running head does. */
+.page:has(.meta-slim) .header {
+    border-bottom-width: 1px;
+}
+
+.page:has(.meta-slim) .title-block h1 {
+    font-size: calc(1.2rem * var(--global-font-scale) * var(--page-scale) * var(--title-scale, 1));
+}
+
+.page:has(.meta-slim) .title-block p {
+    display: none;
 }
 
 /* One family, one hierarchy: the subtitle is tracked out rather than
@@ -1200,7 +1228,8 @@ body.sidebar-closed .toggle-sidebar {
    pair a geometric sans title with a Times-ish italic subtitle). */
 .title-block p {
     margin: 6px 0 0 0;
-    color: #64748b;
+    color: #555;
+    font-weight: 400;
     letter-spacing: 0.06em;
     font-size: calc(0.95rem * var(--global-font-scale) * var(--page-scale) * var(--title-scale, 1));
     font-family: var(--user-font);
@@ -1220,7 +1249,7 @@ body.sidebar-closed .toggle-sidebar {
 .disp-instruction {
     margin: 6px 0 16px 0;
     font-size: calc(0.82rem * var(--global-font-scale) * var(--page-scale));
-    color: #64748b;
+    color: #555;
     font-weight: 500;
     font-family: var(--user-font);
     flex-shrink: 0;
@@ -1229,11 +1258,14 @@ body.sidebar-closed .toggle-sidebar {
     gap: 8px;
 }
 
-/* Activity chip — mirrors the coloured chip in the exported PDF header */
+/* Activity chip — an outlined pill in print ink, as drawPill() draws it in the
+   PDF. The answer key's chip is solid. The activity icon beside the instruction
+   keeps the page's 700-shade accent (set inline by _updatePageChrome()). */
 .activity-chip {
     display: inline-block;
-    background: var(--chip-accent, #64748b);
-    color: #fff;
+    background: transparent;
+    border: 1.2px solid #111;
+    color: #111;
     font-weight: 800;
     font-size: calc(0.62rem * var(--global-font-scale) * var(--page-scale));
     letter-spacing: 0.06em;
@@ -1242,6 +1274,11 @@ body.sidebar-closed .toggle-sidebar {
     padding: 3px 10px;
     white-space: nowrap;
     flex-shrink: 0;
+}
+
+#page5 .activity-chip {
+    background: #111;
+    color: #fff;
 }
 
 /* The set badge rides at the right of the title line on every sheet, and the
@@ -1253,13 +1290,14 @@ body.sidebar-closed .toggle-sidebar {
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #4f46e5;
+    color: #111;
     font-family: var(--user-font);
     white-space: nowrap;
     align-self: flex-start;
     flex-shrink: 0;
 }
 
+/* The answer key keeps its crimson banner. */
 #page5 .set-badge {
     color: #dc143c;
 }
@@ -1274,7 +1312,16 @@ body.sidebar-closed .toggle-sidebar {
     flex-shrink: 0;
     font-family: var(--user-font);
     font-size: calc(0.62rem * var(--global-font-scale) * var(--page-scale));
-    color: #64748b;
+    color: #555;
+}
+
+/* The footer's title is set in the display voice, as drawFooter() does. */
+.page-footer-left {
+    font-size: 0.92em;
+    font-weight: 800;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
 }
 
 .page-footer-right {
@@ -1311,7 +1358,8 @@ body.sidebar-closed .toggle-sidebar {
 
 .meta-block .line .rule {
     flex: 1 1 auto;
-    border-bottom: 1px solid #333;
+    /* A solid write-in rule that survives a greyscale laser. */
+    border-bottom: 1px solid #787878;
     align-self: stretch;
 }
 
@@ -1332,7 +1380,7 @@ body.sidebar-closed .toggle-sidebar {
 }
 
 .line > span {
-    color: #666;
+    color: #555;
     font-size: calc(0.75rem * var(--global-font-scale) * var(--page-scale));
     margin-bottom: 2px;
     margin-right: 8px;
@@ -1816,7 +1864,7 @@ table.mode-cw td.cell.empty {
 
 .split-half {
     flex: 1;
-    border: 2px dashed #cbd5e1;
+    border: 1px solid #969696;
     padding: 15px;
     display: flex;
     flex-direction: column;
@@ -1828,11 +1876,11 @@ table.mode-cw td.cell.empty {
 .split-title {
     font-weight: bold;
     text-transform: uppercase;
-    color: #4f46e5;   /* paper colour: the sheet stays white in dark mode */
+    color: #111;   /* paper colour: the sheet stays white in dark mode */
     font-family: var(--user-font);
     margin-bottom: 8px;
     font-size: calc(0.8rem * var(--global-font-scale) * var(--page-scale));
-    border-bottom: 2px solid #4f46e5;
+    border-bottom: 2px solid #111;
     display: inline-block;
     width: 100%;
 }

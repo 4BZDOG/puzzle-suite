@@ -253,14 +253,16 @@ function _updatePageChrome() {
         const isKey = type === 'key';
 
         // Activity chip + instruction
+        // The chip is an outlined print-ink pill (solid on the key), so only
+        // the small icon takes the page accent, as in drawHeader().
         const chip = pageEl.querySelector('.activity-chip');
-        if (chip) {
-            chip.innerText = meta.label;
-            chip.style.setProperty('--chip-accent', toHex(meta.accent));
-        }
+        if (chip) chip.innerText = meta.label;
         const instr = pageEl.querySelector('.disp-instruction-text');
         if (instr) {
-            instr.innerHTML = svgIcon(meta.icon) + escapeHTML(instructionFor(type, isMatching));
+            // The key's instruction carries no icon, as in the PDF.
+            instr.innerHTML = (isKey ? '' : svgIcon(meta.icon)) + escapeHTML(instructionFor(type, isMatching));
+            const icon = instr.querySelector('.instr-icon');
+            if (icon) icon.style.color = toHex(meta.accent);
         }
 
         // Set badge — shown on every page, as it now is in the PDF
