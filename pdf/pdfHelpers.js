@@ -11,6 +11,8 @@ import { drawIcon } from './pdfIcons.js';
 // "this is the worked example" always looks the same to a student.
 // -------------------------------------------------------------
 export const PALETTE = {
+    print:      [17, 17, 17],    // #111 — sheet ink for headings, rules and pills (sudoku-print style)
+    printMuted: [85, 85, 85],    // #555 — secondary sheet text, 7.5:1 on white
     ink:        [15, 23, 42],    // primary text
     body:       [51, 65, 85],    // secondary/body text
     muted:      [100, 116, 139], // labels, captions
@@ -164,7 +166,7 @@ export function placeExamplePill(doc, {
 }
 
 /** Dotted leader between two x positions — ties a term to its answer. */
-export function drawLeader(doc, x1, x2, y, { color = PALETTE.rule, lineWidth = 0.25 } = {}) {
+export function drawLeader(doc, x1, x2, y, { color = [150, 150, 150], lineWidth = 0.25 } = {}) {
     if (x2 - x1 < 2) return;
     doc.setDrawColor(...color);
     doc.setLineWidth(lineWidth);
@@ -361,6 +363,89 @@ function drawText(doc, text, x, y, { fontSizePt, bold = false, italic = false, c
 export { drawText };
 
 // =============================================================
+// Display voice — the Band 6 house title: bold capitals, slanted 12°
+// =============================================================
+// The embedded fonts have no italic face, so the slant is a shear of the text
+// matrix (what a PDF producer does for a synthetic italic). The shear acts in
+// PDF space, where y runs up from the foot of the page, so the matrix also
+// carries the translation that cancels it at the baseline: the glyphs keep the
+// x the caller asked for, and so does anything that measures the run.
+const DISPLAY_SHEAR = Math.tan((12 * Math.PI) / 180);
+const DISPLAY_TRACK = 0.02;                 // letter-spacing, em
+const MM_PER_PT = 25.4 / 72;
+
+/** Width (mm) of a display line, letter-spacing and the slant's lean included. */
+export function measureDisplay(doc, text, fontSizePt, pdfFont = 'helvetica') {
+    const up = String(text || '').toUpperCase();
+    if (!up) return 0;
+    setFontSafe(doc, pdfFont, 'bold');
+    doc.setFontSize(fontSizePt);
+    const track = fontSizePt * MM_PER_PT * DISPLAY_TRACK;
+    return doc.getTextWidth(up) + Math.max(0, up.length - 1) * track
+        + DISPLAY_SHEAR * fontSizePt * MM_PER_PT * 0.72;
+}
+
+/**
+ * Draw one line in the display voice. `align: 'right'` pulls the run in by
+ * the slant's lean so the cap tops stay inside the margin. A title with emoji
+ * falls back to drawText() (upright) — the canvas route cannot be sheared.
+ */
+export function drawDisplayLine(doc, text, x, y, { fontSizePt, color = PALETTE.print, pdfFont = 'helvetica', align = 'left' } = {}) {
+    const up = String(text || '').toUpperCase();
+    if (!up) return 0;
+    if (hasEmoji(up)) {
+        drawText(doc, up, x, y, { fontSizePt, bold: true, color, pdfFont, align });
+        return measureTextMm(doc, up, { fontSizePt, bold: true, pdfFont });
+    }
+    const w = measureDisplay(doc, up, fontSizePt, pdfFont);
+    const left = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
+    setFontSafe(doc, pdfFont, 'bold');
+    doc.setFontSize(fontSizePt);
+    doc.setTextColor(...color);
+    const charSpace = fontSizePt * MM_PER_PT * DISPLAY_TRACK;
+    const canShear = typeof doc.saveGraphicsState === 'function'
+        && typeof doc.setCurrentTransformationMatrix === 'function'
+        && typeof doc.Matrix === 'function';
+    if (!canShear) { doc.text(up, left, y, { charSpace }); return w; }
+    const k = doc.internal.scaleFactor;                       // pt per user unit
+    const yPdf = (doc.internal.pageSize.getHeight() - y) * k; // baseline, PDF space
+    doc.saveGraphicsState();
+    try {
+        doc.setCurrentTransformationMatrix(new doc.Matrix(1, 0, DISPLAY_SHEAR, 1, -DISPLAY_SHEAR * yPdf, 0));
+        doc.text(up, left, y, { charSpace });
+    } finally {
+        doc.restoreGraphicsState();
+    }
+    return w;
+}
+
+/**
+ * Activity pill in the sudoku-print voice: black capitals in an outlined
+ * capsule (solid black for the teacher key), so it prints crisp on a greyscale
+ * laser instead of as a muddy colour block. `y` is the text baseline.
+ * Returns the pill's width.
+ */
+export function drawPill(doc, label, x, y, { fontSizePt, pdfFont = 'helvetica', solid = false } = {}) {
+    const textW = measureTextMm(doc, label, { fontSizePt, bold: true, pdfFont });
+    const padX = 2.2, h = fontSizePt * 0.52 + 2.2;
+    const w = textW + padX * 2;
+    const top = y - h + 1.4;
+    doc.setLineDashPattern([], 0);
+    doc.setDrawColor(...PALETTE.print);
+    doc.setLineWidth(0.4);
+    if (solid) {
+        doc.setFillColor(...PALETTE.print);
+        doc.roundedRect(x, top, w, h, h / 2, h / 2, 'FD');
+    } else {
+        doc.roundedRect(x, top, w, h, h / 2, h / 2, 'S');
+    }
+    drawText(doc, label, x + padX, y, {
+        fontSizePt, bold: true, color: solid ? [255, 255, 255] : PALETTE.print, pdfFont,
+    });
+    return w;
+}
+
+// =============================================================
 // Page header / footer
 // =============================================================
 
@@ -387,10 +472,10 @@ function _formRow(ctx, labels, x, width, y, pScale) {
         const lx = x + i * (cell + GAP);
         setFontSafe(doc, pdfFont, 'bold');
         doc.setFontSize(9.5 * pScale);
-        doc.setTextColor(...PALETTE.muted);
+        doc.setTextColor(...PALETTE.printMuted);
         doc.text(label, lx, y);
-        doc.setDrawColor(180);
-        doc.setLineWidth(0.4);
+        doc.setDrawColor(120);          // write-in rule that survives a greyscale laser
+        doc.setLineWidth(0.3);
         doc.line(lx + labelColW, y + 1, lx + cell, y + 1);
     });
 }
@@ -449,20 +534,28 @@ export function drawHeader(ctx, fullTitle, subText, instructions, isKey, setIndi
         if (w <= headW || w <= 0) return startPt;
         return Math.max(minPt, startPt * (headW / w));
     };
+    // The title is measured in the display voice it is drawn in.
+    const fitDisplayPt = (text, startPt, minPt) => {
+        const w = measureDisplay(doc, text, startPt, pdfFont);
+        if (w <= headW || w <= 0) return startPt;
+        return Math.max(minPt, startPt * (headW / w) * 0.99);
+    };
 
     // ---- Tier 1: title, subtitle, set badge ----
+    // The title takes the Band 6 display voice — bold capitals, slanted 12° —
+    // in black ink; everything else on the head is black or #555, so the
+    // sheet prints crisp on a greyscale laser.
     const titleY = MARGIN + (slim ? 6 : 9) * pScale;
     const titleText = fullTitle.toUpperCase();
-    drawText(doc, titleText, MARGIN, titleY, {
-        fontSizePt: fitPt(titleText, (slim ? 13 : 26) * pScale * titleScale, (slim ? 9 : 13) * pScale, true),
-        bold: true,
-        color: PALETTE.ink,
+    drawDisplayLine(doc, titleText, MARGIN, titleY, {
+        fontSizePt: fitDisplayPt(titleText, (slim ? 13 : 26) * pScale * titleScale, (slim ? 9 : 13) * pScale),
+        color: PALETTE.print,
         pdfFont,
     });
     if (badge) {
         setFontSafe(doc, pdfFont, 'bold');
         doc.setFontSize(badgeFs);
-        doc.setTextColor(...(isKey ? PALETTE.key : [79, 70, 229]));
+        doc.setTextColor(...(isKey ? PALETTE.key : PALETTE.print));
         doc.text(badge, endX, titleY, { align: 'right' });
     }
 
@@ -471,16 +564,16 @@ export function drawHeader(ctx, fullTitle, subText, instructions, isKey, setIndi
         doc.setCharSpace(0.25);
         drawText(doc, subText, MARGIN, MARGIN + 15 * pScale, {
             fontSizePt: fitPt(subText, 10.5 * pScale * titleScale, 7.5 * pScale, false),
-            color: PALETTE.muted,
+            color: PALETTE.printMuted,
             pdfFont,
         });
         doc.setCharSpace(0);
     }
 
-    // ---- Divider ----
+    // ---- Divider: a 1.5 pt black rule under the full head, lighter when slim ----
     const dividerY = MARGIN + (slim ? 10 : 19) * pScale;
-    doc.setDrawColor(...PALETTE.ink);
-    doc.setLineWidth(0.4);
+    doc.setDrawColor(...PALETTE.print);
+    doc.setLineWidth(slim ? 0.3 : 0.53);
     doc.line(MARGIN, dividerY, endX, dividerY);
 
     // ---- Tier 2: the student input row, below the rule on every page ----
@@ -499,19 +592,14 @@ export function drawHeader(ctx, fullTitle, subText, instructions, isKey, setIndi
     const instrY = formY + (isKey ? 2 : 9) * pScale;
     let textX = MARGIN;
     if (opts.label) {
+        // Outlined black pill (solid on the teacher key) instead of a filled
+        // colour chip: the label carries the identity, not the hue.
         const chipFs = Math.max(6.5, 8 * pScale);
-        const chipTextW = measureTextMm(doc, opts.label, { fontSizePt: chipFs, bold: true, pdfFont });
-        const padX = 2.2, chipH = chipFs * 0.52 + 2.2;
-        const chipW = chipTextW + padX * 2;
-        const chipY = instrY - chipH + 1.4;
-        doc.setFillColor(accent[0], accent[1], accent[2]);
-        doc.roundedRect(MARGIN, chipY, chipW, chipH, chipH / 2, chipH / 2, 'F');
-        drawText(doc, opts.label, MARGIN + padX, instrY, {
-            fontSizePt: chipFs, bold: true, color: [255, 255, 255], pdfFont,
-        });
+        const chipW = drawPill(doc, opts.label, MARGIN, instrY, { fontSizePt: chipFs, pdfFont, solid: isKey });
         textX = MARGIN + chipW + 3;
     }
     // A vector icon instead of a system emoji: sharp at any print resolution.
+    // It keeps the activity's (700-shade) accent: a small mark, not lettering.
     if (opts.icon) {
         const iconSize = 3.6 * pScale;
         const drawn = drawIcon(doc, opts.icon, textX, instrY, iconSize, accent);
@@ -519,7 +607,7 @@ export function drawHeader(ctx, fullTitle, subText, instructions, isKey, setIndi
     }
     drawText(doc, instructions, textX, instrY, {
         fontSizePt: 9.5 * pScale,
-        color: PALETTE.muted,
+        color: PALETTE.printMuted,
         pdfFont,
     });
 
@@ -535,7 +623,7 @@ export function drawBlankFiller(ctx, pScale) {
     const { doc, PAGE_WIDTH, PAGE_HEIGHT, pdfFont } = ctx;
     setFontSafe(doc, pdfFont, 'normal');
     doc.setFontSize(Math.max(7, 8 * (pScale || 1)));
-    doc.setTextColor(...PALETTE.rule);
+    doc.setTextColor(...PALETTE.muted);   // was 1.5:1 — the label must actually print
     doc.text('This page is intentionally blank.', PAGE_WIDTH / 2, PAGE_HEIGHT / 2,
         { align: 'center' });
     doc.setTextColor(...PALETTE.ink);
@@ -579,10 +667,11 @@ export function drawFooter(ctx, pScale, {
     doc.setDrawColor(...PALETTE.rule);
     doc.setLineWidth(0.2);
     doc.line(MARGIN, y - 3.5, PAGE_WIDTH - MARGIN, y - 3.5);
+    const footPt = Math.max(6, 7 * (pScale || 1));
+    if (title) drawDisplayLine(doc, String(title), MARGIN, y, { fontSizePt: footPt * 0.92, color: PALETTE.printMuted, pdfFont });
     setFontSafe(doc, pdfFont, 'normal');
-    doc.setFontSize(Math.max(6, 7 * (pScale || 1)));
-    doc.setTextColor(...PALETTE.muted);
-    if (title) doc.text(String(title), MARGIN, y);
+    doc.setFontSize(footPt);
+    doc.setTextColor(...PALETTE.printMuted);
 
     let pageNo = '';
     if (pageText) {

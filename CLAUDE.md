@@ -209,6 +209,7 @@ session, so a localStorage entry written while the old toggle was on cannot
 resurrect the split.
 
 ### Shared PDF primitives (`pdf/pdfHelpers.js`)
+- **Print voice** (matches maths-suite and the sudoku-print-studio sheet): the title is drawn by `drawDisplayLine()` — the Band 6 display voice, bold capitals sheared 12° by a text-matrix transform that carries its own translation, so a logged run keeps its real x. Structural ink is `PALETTE.print` #111 and secondary sheet text `PALETTE.printMuted` #555; activity chips are `drawPill()` outlines (solid black on the teacher key), not colour fills. Activity icons keep their 700-shade accent.
 - `PALETTE` — one colour language: `example` (blue `#1d4ed8`) for scaffolding, `key` (crimson) for teacher answers. Every text colour on the sheet reaches 4.5:1 so it survives greyscale printing; the chip accents in `core/pageMeta.js` are the 700 shades for the same reason (white chip text on them is ≥ 4.9:1)
 - `setFontSafe` / `resolveStyle` / `hasFontStyle` — **never** call `doc.setFont(font, style)` directly. Custom fonts are registered in `normal` and `bold` only; asking jsPDF for a style a font lacks makes it silently fall back to **Times**, which is what used to put a Times-italic subtitle under an Inter title.
 - `drawCapsule` — stadium outline along a word path, built as a real polygon so it can be stroked without painting over grid lines or letters. Used for the student's worked example (blue) and every word-search solution on the key (crimson).
