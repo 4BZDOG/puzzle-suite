@@ -18,53 +18,53 @@
    ============================================================ */
 @layer base {
 
-/* === SHARED SHELL TOKENS v3 — identical in maths-suite, puzzle-suite,
+/* === SHARED SHELL TOKENS v4 — identical in maths-suite, puzzle-suite,
        sudoku-print-studio. See DESIGN.md before changing. === */
 :root {
-    --primary: #4f46e5;
-    --primary-hover: #4338ca;
-    --primary-light: #e0e7ff;
-    --bg-app: #f1f5f9;
+    --font-ui: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+    --primary: #0d6e6e;
+    --primary-hover: #095757;
+    --primary-light: #d3ebe8;
+    --bg-app: #e6ebe9;
     --bg-panel: #ffffff;
-    --border: #cbd5e1;
-    --text-main: #0f172a;
-    --text-muted: #475569;
-    --danger: #ef4444;
-    --success: #10b981;
-    --input-bg: #f8fafc;
-    --track-bg: #7c8aa0;          /* switch/slider tracks: 3:1 on panel */
-    --border-control: #7c8aa0;     /* input/select/textarea edges: 3:1 */
-    --hover-bg: rgba(15, 23, 42, .05);
-    --primary-fill: #4f46e5;        /* fills under white text/icons */
-    --primary-fill-hover: #4338ca;
+    --border: #c9d3d0;
+    --text-main: #14201e;
+    --text-muted: #46544f;
+    --danger: #b42318;
+    --success: #15724a;
+    --input-bg: #f5f8f7;
+    --track-bg: #6f7d79;          /* switch/slider tracks: 3:1 on panel */
+    --border-control: #6f7d79;    /* input/select/textarea edges: 3:1 */
+    --hover-bg: rgba(20, 32, 30, .05);
+    --primary-fill: #0d6e6e;      /* fills under white text/icons */
+    --primary-fill-hover: #095757;
+    --brand-rule: #14201e;        /* the print rule under the brand band */
 
     --sidebar-width: 420px;
-    --radius: 12px;          /* cards, panels */
-    --radius-control: 8px;   /* buttons, inputs, selects */
-    --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.08);
-    --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-    --shadow-paper: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
-
-    --brand-gradient: linear-gradient(150deg, #4338ca 0%, #4f46e5 55%, #5b5cf6 100%);
+    --radius: 8px;           /* cards, panels */
+    --radius-control: 6px;   /* buttons, inputs, selects */
+    --shadow-sm: 0 1px 2px rgba(20, 32, 30, .08);
+    --shadow-card: 0 1px 2px rgba(20, 32, 30, .08), 0 4px 12px -6px rgba(20, 32, 30, .16);
+    --shadow-paper: 0 1px 2px rgba(20, 32, 30, .10), 0 14px 32px -14px rgba(20, 32, 30, .35);
 }
 [data-theme="dark"] {
-    --primary: #818cf8;
-    --primary-hover: #a5b4fc;
-    --primary-light: #3730a3;
-    --bg-app: #0f172a;
-    --bg-panel: #1e293b;
-    --border: #334155;
-    --text-main: #f8fafc;
-    --text-muted: #cbd5e1;
-    --input-bg: #0f172a;
-    --track-bg: #6b7a90;
-    --border-control: #6b7a90;
-    --hover-bg: rgba(255, 255, 255, .06);
-    --primary-fill: #4f46e5;        /* NOT --primary: white on #818cf8 is 2.98:1 */
-    --primary-fill-hover: #4338ca;
-    --brand-gradient: linear-gradient(150deg, #312e81 0%, #3730a3 55%, #4338ca 100%);
+    --primary: #5fc4bb;
+    --primary-hover: #8ad8d0;
+    --primary-light: #144a48;
+    --bg-app: #0d1412;
+    --bg-panel: #17201e;
+    --border: #2c3b37;
+    --text-main: #eef4f2;
+    --text-muted: #b5c4c0;
+    --input-bg: #0d1412;
+    --track-bg: #6a7c77;
+    --border-control: #6a7c77;
+    --hover-bg: rgba(238, 244, 242, .06);
+    --primary-fill: #0d6e6e;      /* NOT --primary: white on #5fc4bb is 2.1:1 */
+    --primary-fill-hover: #095757;
+    --brand-rule: #5d6f6a;
 }
-/* === END SHARED SHELL TOKENS v3 === */
+/* === END SHARED SHELL TOKENS v4 === */
 
 /* Puzzle-specific tokens (outside the shared block). */
 :root {
@@ -102,7 +102,7 @@
 [data-theme="dark"] .sortable-item,
 [data-theme="dark"] .file-upload-wrapper,
 [data-theme="dark"] .btn-sec {
-    background: #1e293b;
+    background: var(--bg-panel);
     color: var(--text-main);
     border-color: var(--border);
 }
@@ -112,29 +112,29 @@
 [data-theme="dark"] select,
 [data-theme="dark"] textarea {
     background: var(--input-bg);
-    color: #f8fafc;
+    color: var(--text-main);
     border-color: var(--border-control);
 }
 
 [data-theme="dark"] .wm-row:hover {
-    background: #0f172a;
+    background: var(--bg-app);
 }
 
 [data-theme="dark"] .wm-row:focus-within {
-    background: #1e293b;
+    background: var(--bg-panel);
 }
 
 [data-theme="dark"] details.setting-card summary {
-    background: #1e293b;
+    background: var(--bg-panel);
     color: var(--text-main);
 }
 
 [data-theme="dark"] .scroll-area {
-    background: #0f172a;
+    background: var(--bg-app);
 }
 
 [data-theme="dark"] .sortable-item.dragging {
-    background: #334155;
+    background: var(--border);
     border-color: var(--text-muted);
 }
 
@@ -149,6 +149,23 @@
 .page {
     background: white;
     color: #0f172a;
+    font-family: 'Inter', sans-serif;   /* the paper's inherited face is unchanged by the UI face */
+    /* The sheet is print: it keeps the light palette it was designed on, in both themes. */
+    --primary: #4f46e5;
+    --primary-light: #e0e7ff;
+    --bg-app: #f1f5f9;
+    --bg-panel: #ffffff;
+    --border: #cbd5e1;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --input-bg: #f8fafc;
+    --track-bg: #7c8aa0;
+    --border-control: #7c8aa0;
+    --hover-bg: rgba(15, 23, 42, .05);
+    --primary-fill: #4f46e5;
+    --primary-fill-hover: #4338ca;
+    --danger: #ef4444;
+    --success: #10b981;
 }
 
 .page .cell,
@@ -193,7 +210,7 @@
 }
 
 body {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-ui);
     background: var(--bg-app);
     color: var(--text-main);
     margin: 0;
@@ -206,7 +223,7 @@ body {
 #drop-zone {
     position: fixed;
     inset: 0;
-    background: rgba(79, 70, 229, 0.95);
+    background: rgba(13, 110, 110, 0.95);
     z-index: 9999;
     display: flex;
     align-items: center;
@@ -251,39 +268,45 @@ body.sidebar-closed aside {
 
 .brand {
     padding: 14px 16px 14px 20px;
-    border-bottom: none;
+    border-bottom: 2px solid var(--brand-rule);   /* the print rule */
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     row-gap: 10px;
     flex-wrap: wrap;          /* fallback only: one row at the default 420 px */
-    background: var(--brand-gradient);
+    background: var(--bg-panel);
 }
 
 .brand h1 {
     margin: 0;
     min-width: 0;
     white-space: nowrap;
-    font-size: 1.1rem;
+    font-size: 1rem;
     font-weight: 800;
-    color: #fff;
+    color: var(--text-main);
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
+}
+
+.brand-name {
+    display: inline-block;
+    text-transform: uppercase;   /* the print display voice: bold capitals, sheared */
+    letter-spacing: 0.01em;
+    transform: skewX(-12deg);
 }
 
 .brand .brand-icon {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.2);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    width: 36px;
-    height: 36px;
+    color: var(--bg-panel);
+    background: var(--text-main);
+    width: 32px;
+    height: 32px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 9px;
-    font-size: 1rem;
+    border-radius: var(--radius-control);
+    font-size: 0.9rem;
     flex-shrink: 0;
 }
 
@@ -299,12 +322,12 @@ body.sidebar-closed aside {
 .brand-actions button {
     background: transparent;
     border: 1px solid transparent;
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--text-muted);
     cursor: pointer;
     width: 32px;
     height: 32px;
     flex-shrink: 0;
-    border-radius: 8px;
+    border-radius: var(--radius-control);
     transition: all 0.2s;
     display: flex;
     align-items: center;
@@ -313,47 +336,49 @@ body.sidebar-closed aside {
 }
 
 .brand-actions button:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.2);
+    color: var(--text-main);
+    background: var(--hover-bg);
+    border-color: transparent;
 }
 
 /* Visual separator between the app actions and the destructive reset. */
 .brand-actions-sep {
     width: 1px;
     height: 22px;
-    background: rgba(255, 255, 255, 0.18);
+    background: var(--border);
     margin: 0 4px;
     align-self: center;
     flex-shrink: 0;
 }
 
-/* Reset: red on hover/focus so destructive intent is obvious; a light red reads on the gradient. */
+/* Reset: red on hover/focus so destructive intent is obvious. */
 .brand-actions .brand-action--danger:hover {
-    color: #fecaca;
-    background: rgba(239, 68, 68, 0.25);
-    border-color: rgba(254, 202, 202, 0.35);
+    color: var(--danger);
+    background: rgba(180, 35, 24, 0.08);
+    border-color: rgba(180, 35, 24, 0.25);
 }
 
-/* Nav tabs: capsule / segmented control */
+/* Nav tabs: an underline row. The active tab is marked by the accent rule. */
 .nav-tabs {
     display: flex;
-    padding: 7px 10px;
-    background: var(--bg-app);
+    padding: 0 10px;
+    background: var(--bg-panel);
     border-bottom: 1px solid var(--border);
-    gap: 3px;
+    gap: 4px;
 }
 
 .nav-tab {
     flex: 1;
     text-align: center;
-    padding: 7px 10px;
-    border-radius: 7px;
+    padding: 10px 8px 9px;
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
     cursor: pointer;
     font-weight: 600;
-    font-size: 0.79rem;
+    font-size: 0.82rem;
     color: var(--text-muted);
-    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    transition: color 0.15s, border-color 0.15s;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -362,13 +387,11 @@ body.sidebar-closed aside {
 
 .nav-tab:hover {
     color: var(--text-main);
-    background: rgba(79, 70, 229, 0.08);
 }
 
 .nav-tab.active {
-    color: var(--primary);
-    background: var(--bg-panel);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 0 0 1px var(--border);
+    color: var(--text-main);
+    border-bottom-color: var(--primary);
 }
 
 .scroll-area {
@@ -442,7 +465,7 @@ details.setting-card[open] summary::after {
 }
 
 [data-theme="dark"] details.setting-card summary {
-    background: #1e293b;
+    background: var(--bg-panel);
     color: var(--text-main);
 }
 
@@ -470,8 +493,6 @@ label.field-label {
     font-weight: 700;
     color: var(--text-muted);
     margin-bottom: 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
 }
 
 input[type="text"],
@@ -752,8 +773,6 @@ input:focus-visible+.slider-switch {
     font-size: 0.75rem;
     color: var(--text-muted);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
 }
 
 .status-icon {
@@ -911,7 +930,6 @@ input:focus-visible+.slider-switch {
     border-top: 1px solid var(--border);
     display: flex;
     gap: 8px;
-    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.07);
 }
 
 .btn-main {
@@ -920,28 +938,24 @@ input:focus-visible+.slider-switch {
     border: none;
     font-weight: 600;
     padding: 12px 18px;
-    border-radius: 8px;
+    border-radius: var(--radius-control);
     cursor: pointer;
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 8px;
-    transition: 0.2s;
+    transition: background 0.2s;
     font-size: 0.9rem;
-    box-shadow: 0 2px 4px -1px rgba(79, 70, 229, 0.3);
     flex: 1;
     font-family: inherit;
 }
 
 .btn-main:hover {
     background: var(--primary-fill-hover);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.4);
 }
 
 .btn-main:active {
-    transform: translateY(0);
-    box-shadow: none;
+    background: var(--primary-fill-hover);
 }
 
 .btn-main:disabled {
@@ -952,10 +966,10 @@ input:focus-visible+.slider-switch {
 
 .btn-sec {
     background: var(--bg-panel);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-control);
     color: var(--text-main);
     padding: 10px 16px;
-    border-radius: 8px;
+    border-radius: var(--radius-control);
     cursor: pointer;
     font-weight: 600;
     font-size: 0.85rem;
@@ -980,7 +994,7 @@ input:focus-visible+.slider-switch {
 
 main {
     flex: 1;
-    background: #e2e8f0;
+    background: var(--bg-app);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -998,11 +1012,10 @@ main {
     z-index: 100;
     width: 40px;
     height: 40px;
-    border-radius: 50%;
+    border-radius: var(--radius-control);
     background: var(--primary-fill);
     color: white;
     border: none;
-    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1016,8 +1029,7 @@ body.sidebar-closed .toggle-sidebar {
 }
 
 .toggle-sidebar:hover {
-    transform: scale(1.08);
-    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.45);
+    background: var(--primary-fill-hover);
 }
 
 .toggle-sidebar:focus-visible {
@@ -1047,7 +1059,7 @@ body.sidebar-closed .toggle-sidebar {
     display: flex;
     background: var(--input-bg);
     padding: 4px;
-    border-radius: 10px;
+    border-radius: var(--radius-control);
     gap: 4px;
     border: 1px solid var(--border);
 }
@@ -1092,7 +1104,7 @@ body.sidebar-closed .toggle-sidebar {
 .zoom-btn {
     background: var(--bg-panel);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius-control);
     width: 36px;
     height: 36px;
     flex-shrink: 0;
@@ -1410,7 +1422,7 @@ body.sidebar-closed .toggle-sidebar {
 /* ---- Dark mode: word bank ---- */
 [data-theme="dark"] .wb-check {
     border-color: #475569;
-    background: #1e293b;
+    background: var(--bg-panel);
 }
 [data-theme="dark"] .wb-item-example {
     background: #1e3a5f;
@@ -1430,7 +1442,7 @@ body.sidebar-closed .toggle-sidebar {
 }
 
 [data-theme="dark"] .match-answer-box {
-    background: #1e293b;
+    background: var(--bg-panel);
     border-color: #475569;
 }
 [data-theme="dark"] .match-answer-filled {
@@ -2217,7 +2229,7 @@ table.mode-cw td.cell.empty {
     color: white;
 }
 
-/* #818cf8 on the dark --primary-light (#3730a3) is only 3.3:1 */
+/* #5fc4bb on the dark --primary-light (#144a48) is only 3.3:1 */
 [data-theme="dark"] .action-link:not(:hover) { color: var(--primary-hover); }
 
 .input-inline {
@@ -2450,7 +2462,7 @@ table.mode-cw td.cell.empty {
     outline: none;
     background: transparent;
     border-color: var(--primary-light);
-    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+    box-shadow: 0 0 0 2px rgba(13, 110, 110, 0.2);
 }
 
 .notes-clue-length {
@@ -2542,9 +2554,9 @@ table.mode-cw td.cell.empty {
 
 /* Brand-band focus rings. They must sit in @layer utils: the global :focus-visible
    above is in this (the last) layer, so a rule in any earlier layer loses to it
-   and the ring comes out indigo on the indigo gradient. White, per DESIGN.md §3. */
+   and the ring comes out in the wrong colour on the band. Accent, per DESIGN.md §3. */
 .brand-actions button:focus-visible {
-    outline: 2px solid #fff;
+    outline: 2px solid var(--primary);
     outline-offset: 2px;
 }
 .brand-actions .brand-action--danger:focus-visible {
@@ -2576,7 +2588,7 @@ table.mode-cw td.cell.empty {
     width: 100%;
     padding: 10px 16px;
     margin-top: 8px;
-    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    background: var(--primary-fill);
     color: #fff;
     border: none;
     border-radius: var(--radius);
@@ -2739,20 +2751,20 @@ table.mode-cw td.cell.empty {
 /* ─── License / Upgrade UI ────────────────────────────────────────────────── */
 @layer components {
 
-/* Upgrade pill in the brand band (DESIGN.md §3): 26 px, white, indigo text.
-   The active (paid) state keeps a green treatment, light enough to read on the gradient. */
+/* Upgrade pill in the brand band (DESIGN.md §3): 24 px, accent fill, white text.
+   The active (paid) state keeps a green treatment. */
 .pro-badge-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 4px;
     width: auto;
-    height: 26px;
+    height: 24px;
     padding: 0 10px;
-    border-radius: 13px;
+    border-radius: 999px;
     border: none;
-    background: #fff;
-    color: #4338ca;
+    background: var(--primary-fill);
+    color: #fff;
     font-family: inherit;
     font-size: 0.7rem;
     font-weight: 700;
@@ -2761,10 +2773,9 @@ table.mode-cw td.cell.empty {
     white-space: nowrap;
     cursor: pointer;
     flex-shrink: 0;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
-    transition: background 0.2s, box-shadow 0.2s;
+    transition: background 0.2s;
 }
-.pro-badge-btn:hover { background: #eef2ff; color: #4338ca; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+.pro-badge-btn:hover { background: var(--primary-fill-hover); color: #fff; }
 .pro-badge-btn.pro-badge--active { background: #d1fae5; color: #065f46; }
 .pro-badge-btn.pro-badge--active:hover { background: #a7f3d0; color: #065f46; }
 
@@ -2838,7 +2849,7 @@ table.mode-cw td.cell.empty {
     letter-spacing: 0.05em;
 }
 .lic-tier--free   { background: #f1f5f9; color: #475569; }
-.lic-tier--pro    { background: #eef2ff; color: #4338ca; }
+.lic-tier--pro    { background: #e6f2f1; color: #095757; }
 .lic-email { color: var(--text-muted, #64748b); font-size: 0.8rem; font-weight: 400; margin-left: 8px; }
 
 /* Tabs */
@@ -2860,8 +2871,8 @@ table.mode-cw td.cell.empty {
     margin-bottom: -2px;
     transition: all 0.15s;
 }
-.lic-tab.active { color: var(--primary, #4f46e5); border-bottom-color: var(--primary, #4f46e5); }
-.lic-tab:hover { color: var(--primary, #4f46e5); }
+.lic-tab.active { color: var(--primary, #0d6e6e); border-bottom-color: var(--primary, #0d6e6e); }
+.lic-tab:hover { color: var(--primary, #0d6e6e); }
 
 /* Panels */
 .lic-panel { display: none; padding: 20px 24px; }
@@ -2895,12 +2906,12 @@ table.mode-cw td.cell.empty {
 }
 .lic-usage-fill {
     height: 100%;
-    background: #4338ca;
+    background: #095757;
     border-radius: 4px;
     transition: width 0.3s ease;
 }
 .lic-usage-fill--warn { background: #ea580c; }
-[data-theme="dark"] .lic-usage { background: #1e293b; border-color: #334155; }
+[data-theme="dark"] .lic-usage { background: var(--bg-panel); border-color: var(--border); }
 [data-theme="dark"] .lic-usage-label { color: #cbd5e1; }
 [data-theme="dark"] .lic-usage-bar { background: #334155; }
 
@@ -2920,8 +2931,8 @@ table.mode-cw td.cell.empty {
     position: relative;
     transition: border-color 0.2s, box-shadow 0.2s;
 }
-.lic-plan-card:hover { border-color: var(--primary, #4f46e5); box-shadow: 0 2px 12px rgba(79,70,229,.12); }
-.lic-plan-card--popular { border-color: var(--primary, #4f46e5); }
+.lic-plan-card:hover { border-color: var(--primary, #0d6e6e); box-shadow: 0 2px 12px rgba(13, 110, 110,.12); }
+.lic-plan-card--popular { border-color: var(--primary, #0d6e6e); }
 
 .lic-popular-badge {
     position: absolute;
@@ -2940,7 +2951,7 @@ table.mode-cw td.cell.empty {
 }
 
 .lic-plan-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
-.lic-plan-price { font-size: 1.25rem; font-weight: 800; color: var(--primary, #4f46e5); }
+.lic-plan-price { font-size: 1.25rem; font-weight: 800; color: var(--primary, #0d6e6e); }
 .lic-plan-note { font-size: 0.72rem; color: var(--text-muted, #64748b); margin-bottom: 10px; }
 
 .lic-plan-features {
@@ -2989,15 +3000,15 @@ table.mode-cw td.cell.empty {
 
 /* Dark mode adjustments */
 [data-theme="dark"] .lic-modal { background: var(--bg-panel, #1e2030); }
-[data-theme="dark"] .lic-tier--free  { background: #1e293b; color: #94a3b8; }
-[data-theme="dark"] .lic-tier--pro   { background: #1e1b4b; color: #a5b4fc; }
+[data-theme="dark"] .lic-tier--free  { background: var(--bg-panel); color: var(--text-muted); }
+[data-theme="dark"] .lic-tier--pro   { background: #0f2a29; color: #8ad8d0; }
 [data-theme="dark"] .lic-plan-card   { border-color: #334155; }
-[data-theme="dark"] .lic-plan-card:hover { border-color: var(--primary, #6366f1); }
+[data-theme="dark"] .lic-plan-card:hover { border-color: var(--primary, #0d6e6e); }
 [data-theme="dark"] .lic-upgrade-prompt { background: #431407; border-color: #92400e; color: #fed7aa; }
 [data-theme="dark"] .lic-success-banner { background: #052e16; border-color: #166534; color: #86efac; }
 [data-theme="dark"] .lic-activate-status.error   { background: #450a0a; color: #fca5a5; }
 [data-theme="dark"] .lic-activate-status.success { background: #052e16; color: #86efac; }
-[data-theme="dark"] .bulk-limit-hint { color: var(--text-muted, #94a3b8); }
+[data-theme="dark"] .bulk-limit-hint { color: var(--text-muted, var(--text-muted)); }
 
 } /* end @layer components (license) */
 
@@ -3044,25 +3055,16 @@ table.mode-cw td.cell.empty {
     opacity: 0.55;
 }
 
-/* Nav tabs: dark strip and capsule states (DESIGN.md §3). */
-[data-theme="dark"] .nav-tabs { background: #080d18; }
-[data-theme="dark"] .nav-tab:hover { background: rgba(165, 180, 252, 0.08); color: var(--text-main); }
-[data-theme="dark"] .nav-tab.active {
-    background: #1e293b;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--border);
-}
 [data-theme="dark"] .zoom-display:hover { background: rgba(255, 255, 255, 0.05); }
 
-/* Section labels: uppercase caption with a trailing hairline (DESIGN.md §3). */
+/* Section labels: a sentence-case caption with a trailing hairline (DESIGN.md §3). */
 .section-label {
     display: flex;
     align-items: center;
     margin: 16px 0 8px;
     gap: 6px;
-    font-size: 0.66rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.09em;
+    font-size: 0.78rem;
+    font-weight: 700;
     color: var(--text-muted);
 }
 .section-label::after {
