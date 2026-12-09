@@ -356,7 +356,7 @@ export async function exportPDF() {
             });
         });
 
-        if (T) T.innerText = 'Saving Vector PDF...';
+        if (T) T.innerText = 'Exporting PDF…';
         if (B) B.style.width = '100%';
         await new Promise(r => setTimeout(r, 100));
 
