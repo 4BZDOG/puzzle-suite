@@ -283,7 +283,8 @@ body.sidebar-closed aside {
     min-width: 0;
     white-space: nowrap;
     font-size: 1rem;
-    font-weight: 800;
+    font-weight: 900;
+    line-height: 1;
     color: var(--text-main);
     display: flex;
     align-items: center;
@@ -292,9 +293,11 @@ body.sidebar-closed aside {
 
 .brand-name {
     display: inline-block;
-    text-transform: uppercase;   /* the print display voice: bold capitals, sheared */
-    letter-spacing: 0.01em;
-    transform: skewX(-12deg);
+    font-family: 'Inter', sans-serif;   /* the wordmark's own face: heavy italic capitals */
+    font-style: italic;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.025em;
 }
 
 .brand .brand-icon {
