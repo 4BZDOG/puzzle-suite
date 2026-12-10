@@ -74,7 +74,7 @@ export const state = {
         duplexSafe:     true,   // pad each student set to an even page count
         setSeparator:   false,  // blank sheet after each set, to split a stack by eye
         pageOrder:      ['notes','ws','cw','scr','key'],
-        sidebarWidth:   '420px',
+        sidebarWidth:   '480px',
         aiConfig: {
             provider: 'google',
             model:    'gemini-2.0-flash',
@@ -319,7 +319,8 @@ export function applyStateToDOM(s) {
         }
     }
 
-    if (cfg.sidebarWidth) {
+    // '420px' was the old default. A saved copy of it must not pin the sheet to the old width.
+    if (cfg.sidebarWidth && cfg.sidebarWidth !== '420px') {
         document.documentElement.style.setProperty('--sidebar-width', cfg.sidebarWidth);
     }
 
