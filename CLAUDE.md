@@ -63,7 +63,7 @@ The sidebar, brand band, nav tabs, preview toolbar, zoom group and sidebar
 toggle follow `DESIGN.md`, which is **identical in maths-suite, puzzle-suite
 and sudoku-print-studio**. The `SHARED SHELL TOKENS v4` block at the top of the
 CSS must stay byte-identical across the three repos (`DESIGN.md` §0 sets the
-direction: flat ink-teal accent, no gradients, sentence case, sheared wordmark). Change the shell in one
+direction: flat ink-teal accent, no gradients, sentence case, italic wordmark). Change the shell in one
 repo only together with the other two, and update `DESIGN.md` in all three.
 **Contrast**: white text or icons sit on `var(--primary-fill)`, never on
 `var(--primary)` (dark-mode `--primary` is the light teal `#5fc4bb`: white on it is
