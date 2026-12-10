@@ -16,6 +16,9 @@ export const PAGE_META = {
     cw:    { label: 'CROSSWORD',     accent: [124, 58, 237],  icon: 'crossword' },
     scr:   { label: 'WORD SCRAMBLE', accent: [180, 83, 9],    icon: 'scramble' },
     key:   { label: 'ANSWER KEY',    accent: [220, 20, 60],   icon: 'notes' },
+    // Blank working page: a head like the worksheets, then ruled lines or a grid.
+    // No icon: the pill names the page.
+    blank: { label: 'WORKING',       accent: [71, 85, 105],   icon: null },
 };
 
 /**
@@ -47,6 +50,7 @@ export function instructionFor(pageType, isMatching = false) {
         case 'cw':  return 'Use the clues to fill in the grid.';
         case 'scr': return 'Unscramble each set of letters and write the word.';
         case 'key': return 'Solutions for every activity in this set.';
+        case 'blank': return 'Use this page for your working.';
         default:    return '';
     }
 }

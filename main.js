@@ -230,14 +230,43 @@ function updatePageScales() {
  * while the PDF printed "VOCABULARY", and what left the preview with no set
  * badge and no footer at all.
  */
-const _PAGE_INDEX = { notes: 1, ws: 2, cw: 3, scr: 4, key: 5 };
+const _PAGE_INDEX = { notes: 1, ws: 2, cw: 3, scr: 4, key: 5, blank: 6 };
+
+/**
+ * The blank working page: ruled lines or a 5 mm grid, one wide area or two
+ * columns. The preview draws the same pitches in CSS (.blank-work), so the
+ * data attributes here are the whole of the rendering.
+ */
+function _renderBlankWork(cfg) {
+    const area = document.getElementById('blank-work-area');
+    if (!area) return;
+    const pattern = cfg.blankWorkPattern === 'grid' ? 'grid' : 'lines';
+    const layout  = cfg.blankWorkLayout  === 'two'  ? 'two'  : 'full';
+    area.dataset.pattern = pattern;
+    area.dataset.layout  = layout;
+    const panes = layout === 'two' ? 2 : 1;
+    if (area.children.length !== panes) {
+        area.innerHTML = Array.from({ length: panes }, () => '<div class="blank-work-pane"></div>').join('');
+    }
+}
+
+/** The working-page options and its preview tab show only while the page is ticked. */
+function _syncBlankWorkUI(on) {
+    const opts = document.getElementById('blank-work-options');
+    if (opts) opts.hidden = !on;
+    const tab = document.getElementById('tab-p6');
+    if (tab) tab.hidden = !on;
+    if (!on && state.activePage === 6) showPage(1);
+}
 
 function _updatePageChrome() {
     syncSettingsFromDOM();   // toggles must count immediately, not after the 500 ms debounce
     const cfg = state.settings;
     const isMatching = !!cfg.notesConfig?.shuffle;
-    const order = cfg.pageOrder || ['notes', 'ws', 'cw', 'scr', 'key'];
+    const order = cfg.pageOrder || ['notes', 'ws', 'cw', 'scr', 'blank', 'key'];
     const opts = cfg.opts || {};
+    _renderBlankWork(cfg);
+    _syncBlankWorkUI(!!opts.blank);
 
     // Student pages in print order; the key is an appendix, not part of the
     // packet, exactly as pdfExport.js lays it out.
@@ -1058,7 +1087,7 @@ window.addEventListener('load', async () => {
         // 1-5 keys: jump to page (when not in a text field)
         if (!inText && !e.ctrlKey && !e.metaKey && !e.altKey) {
             const n = parseInt(e.key, 10);
-            if (n >= 1 && n <= 5) showPage(n);
+            if (n >= 1 && n <= 6) showPage(n);
         }
     });
 

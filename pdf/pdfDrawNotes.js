@@ -330,7 +330,7 @@ export function drawNotes(ctx, notesList, startY, pScale) {
     const leftover = (startY + availH) - rowTop;
     if (leftover > 40 * pScale && doc.internal.getNumberOfPages() >= 1) {
         drawRuledArea(doc, MARGIN, rowTop + 10 * pScale, availW, leftover - 14 * pScale,
-            { pScale, pdfFont, label: 'NOTES', lineGap: 9 });
+            { pScale, pdfFont, label: 'NOTES', lineGap: 10 });
     }
 }
 
