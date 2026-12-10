@@ -66,14 +66,17 @@ export const state = {
             showDef:    true,
             shuffle:    false,
         },
-        opts: { ws: true, cw: true, scr: true, notes: true, key: true },
+        opts: { ws: true, cw: true, scr: true, notes: true, key: true, blank: false },
+        // Blank working page (opts.blank): ruled lines or a 5 mm grid, one or two columns.
+        blankWorkPattern: 'lines',
+        blankWorkLayout:  'full',
         // Duplex printing safety. A class set is almost always printed
         // double-sided, so a teacher key on the back of a student page hands
         // out the answers with the worksheet.
         keysAtEnd:      true,   // all answer keys in an appendix after every set
         duplexSafe:     true,   // pad each student set to an even page count
         setSeparator:   false,  // blank sheet after each set, to split a stack by eye
-        pageOrder:      ['notes','ws','cw','scr','key'],
+        pageOrder:      ['notes','ws','cw','scr','blank','key'],
         sidebarWidth:   '480px',
         aiConfig: {
             provider: 'google',
@@ -181,7 +184,10 @@ export function syncSettingsFromDOM() {
         scr:   getChk('sel-scr',   s.opts.scr),
         notes: getChk('sel-notes', s.opts.notes),
         key:   getChk('sel-key',   s.opts.key),
+        blank: getChk('sel-blank', s.opts.blank),
     };
+    s.blankWorkPattern = getVal('blankWorkPattern', s.blankWorkPattern);
+    s.blankWorkLayout  = getVal('blankWorkLayout',  s.blankWorkLayout);
     // page order from sortable list
     const pol = document.querySelectorAll('#page-order-list .sortable-item');
     if (pol.length) s.pageOrder = Array.from(pol).map(el => el.dataset.page);
@@ -303,18 +309,29 @@ export function applyStateToDOM(s) {
         setChk('sel-scr',   cfg.opts.scr);
         setChk('sel-notes', cfg.opts.notes);
         setChk('sel-key',   cfg.opts.key);
+        cfg.opts.blank = cfg.opts.blank ?? false;   // saved states from before the working page
+        setChk('sel-blank', cfg.opts.blank);
     }
+    setVal('blankWorkPattern', cfg.blankWorkPattern);
+    setVal('blankWorkLayout',  cfg.blankWorkLayout);
 
     // Page order
     if (cfg.pageOrder && cfg.pageOrder.length > 0) {
+        // A saved order from before the working page has no 'blank': put it just before the key.
+        const order = cfg.pageOrder.slice();
+        if (!order.includes('blank')) {
+            const k = order.indexOf('key');
+            order.splice(k < 0 ? order.length : k, 0, 'blank');
+            cfg.pageOrder = order;
+        }
         const list = document.getElementById('page-order-list');
         if (list) {
             const itemMap = {};
             Array.from(list.children).forEach(el => { itemMap[el.dataset.page] = el; });
             list.innerHTML = '';
-            cfg.pageOrder.forEach(page => { if (itemMap[page]) list.appendChild(itemMap[page]); });
+            order.forEach(page => { if (itemMap[page]) list.appendChild(itemMap[page]); });
             Object.keys(itemMap).forEach(page => {
-                if (!cfg.pageOrder.includes(page)) list.appendChild(itemMap[page]);
+                if (!order.includes(page)) list.appendChild(itemMap[page]);
             });
         }
     }

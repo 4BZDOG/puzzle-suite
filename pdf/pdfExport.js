@@ -14,6 +14,7 @@ import { drawWordSearch } from './pdfDrawWordSearch.js';
 import { drawCrosswordPage, drawCrosswordClues } from './pdfDrawCrossword.js';
 import { drawScramble } from './pdfDrawScramble.js';
 import { drawNotes, drawMasterKeyPage } from './pdfDrawNotes.js';
+import { drawBlankWorkArea } from './pdfDrawBlank.js';
 
 let isExporting = false;
 
@@ -110,6 +111,10 @@ export async function exportPDF() {
         return;
     }
 
+    // The button says what is happening while the sheets are built (it used to
+    // only grey out, which read as nothing happening on a slow class set).
+    const exportBtnHTML = exportBtn ? exportBtn.innerHTML : '';
+    if (exportBtn) exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Generating…';
     if (L) { L.style.display = 'flex'; L.style.opacity = '1'; }
     if (T) T.innerText = 'Starting Export...';
 
@@ -287,6 +292,17 @@ export async function exportPDF() {
                     drawScramble(ctx, cpd.scr, contentBox(sy), false, scrShowHint, ps);
                     queueFooter(ps, meta.label);
 
+                } else if (pType === 'blank') {
+                    const ps = getPScale('blank');          // no per-activity scale: the global one
+                    const firstOfSet = addPage();
+                    const sy = drawHeader(ctx, title, sub, instructionFor('blank'),
+                        false, setIndicator, ps, { ...meta, firstOfSet });
+                    drawBlankWorkArea(doc, contentBox(sy), {
+                        pattern: cfg.blankWorkPattern || 'lines',
+                        layout:  cfg.blankWorkLayout  || 'full',
+                    });
+                    queueFooter(ps, meta.label);
+
                 } else if (pType === 'key') {
                     const ps = getPScale('key');
                     addPage();
@@ -378,7 +394,7 @@ export async function exportPDF() {
         showToast('PDF export failed. Check internet connection for required libraries.', 'error');
     } finally {
         isExporting = false;
-        if (exportBtn) exportBtn.disabled = false;
+        if (exportBtn) { exportBtn.disabled = false; exportBtn.innerHTML = exportBtnHTML; }
         if (L) { L.style.opacity = '0'; setTimeout(() => L.style.display = 'none', 300); }
     }
 }

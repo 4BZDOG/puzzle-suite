@@ -35,7 +35,7 @@
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
             <h3 class="modal-title" id="modal-heading">Bulk Import</h3>
             <p class="modal-desc">One word per line. Separate term and definition with <code>-</code>, <code>:</code>, <code>,</code> or a tab. Words are <strong>added</strong> to your existing list.</p>
-            <textarea id="import-text"
+            <textarea id="import-text" aria-label="Words to import"
                 placeholder="GALAXY - A system of millions of stars&#10;PLANET - Celestial body orbiting a star&#10;ORBIT - Curved path of a body around another"></textarea>
             <div class="modal-actions">
                 <button class="btn-sec btn-auto" onclick="closeModal()">Cancel</button>
@@ -59,7 +59,7 @@
                 <summary><div class="card-header-inner"><i class="fas fa-key"></i> API Setup</div></summary>
                 <div class="card-content">
                     <label class="field-label">Provider</label>
-                    <select id="aiProvider" onchange="onAIProviderChange()">
+                    <select id="aiProvider" aria-label="AI provider" onchange="onAIProviderChange()">
                         <option value="google">Google Gemini — Free tier</option>
                         <option value="groq">Groq — Free tier</option>
                         <option value="openai">OpenAI — Paid</option>
@@ -68,14 +68,14 @@
                     </select>
 
                     <label class="field-label">Model</label>
-                    <select id="aiModel"></select>
+                    <select id="aiModel" aria-label="AI model"></select>
 
                     <label class="field-label">
                         API Key
                         <a id="aiKeyLink" href="#" target="_blank" rel="noopener noreferrer" class="ai-key-link">Get free key ↗</a>
                     </label>
                     <div class="input-row" style="gap:8px;">
-                        <input type="password" id="aiKeyInput" placeholder="Paste your API key here" autocomplete="off" spellcheck="false" style="font-family:monospace; flex:1;">
+                        <input type="password" id="aiKeyInput" aria-label="AI API key" placeholder="Paste your API key here" autocomplete="off" spellcheck="false" style="font-family:monospace; flex:1;">
                         <button class="btn-sec btn-auto" onclick="toggleAIKeyVisibility()" title="Show/hide key" aria-label="Toggle key visibility" style="padding:0 12px;"><i class="fas fa-eye" id="aiKeyEyeIcon"></i></button>
                     </div>
                     <p id="aiKeyHint" class="ai-key-hint"></p>
@@ -93,12 +93,12 @@
                 <summary><div class="card-header-inner"><i class="fas fa-sliders-h"></i> Generation Options</div></summary>
                 <div class="card-content">
                     <label class="field-label">Topic / Context <span class="required-mark" aria-hidden="true">*</span></label>
-                    <input type="text" id="aiTopic" aria-required="true" placeholder="e.g. The Solar System, World War II, Cell Biology…" maxlength="200">
+                    <input type="text" id="aiTopic" aria-label="Topic for AI word list" aria-required="true" placeholder="e.g. The Solar System, World War II, Cell Biology…" maxlength="200">
 
                     <div class="input-row" style="align-items:flex-start; gap:12px;">
                         <div style="flex:1;">
                             <label class="field-label">Subject</label>
-                            <select id="aiSubject">
+                            <select id="aiSubject" aria-label="Subject">
                                 <option value="General">General</option>
                                 <option value="Science">Science</option>
                                 <option value="History">History</option>
@@ -112,7 +112,7 @@
                         </div>
                         <div style="flex:1;">
                             <label class="field-label">Grade Level</label>
-                            <select id="aiGrade">
+                            <select id="aiGrade" aria-label="Year level">
                                 <option value="K-2nd grade">K–2 (Ages 5-8)</option>
                                 <option value="3rd-5th grade" selected>3–5 (Ages 8-11)</option>
                                 <option value="6th-8th grade">6–8 (Ages 11-14)</option>
@@ -125,7 +125,7 @@
                     <div class="input-row" style="align-items:flex-start; gap:12px;">
                         <div style="flex:1;">
                             <label class="field-label">Difficulty</label>
-                            <select id="aiDifficulty">
+                            <select id="aiDifficulty" aria-label="Difficulty">
                                 <option value="easy">Easy</option>
                                 <option value="medium" selected>Medium</option>
                                 <option value="hard">Hard</option>
@@ -133,7 +133,7 @@
                         </div>
                         <div style="flex:1;">
                             <label class="field-label">Word Count</label>
-                            <select id="aiCount">
+                            <select id="aiCount" aria-label="Number of words">
                                 <option value="5">5 words</option>
                                 <option value="10" selected>10 words</option>
                                 <option value="15">15 words</option>
@@ -171,7 +171,7 @@
         </div>
     </div>
 
-    <input type="file" id="file-input" accept=".json,.txt,.csv" onchange="loadConfigFromFile(this)">
+    <input type="file" id="file-input" aria-label="Import configuration file" accept=".json,.txt,.csv" onchange="loadConfigFromFile(this)">
     <button class="toggle-sidebar" onclick="toggleSidebar()" title="Toggle Sidebar" aria-label="Toggle sidebar"><i
             class="fas fa-bars"></i></button>
 
@@ -242,30 +242,30 @@
                     </summary>
                     <div class="card-content">
                         <label class="field-label">Main Title</label>
-                        <input type="text" id="titleInput" value="Vocabulary Quiz" onkeyup="debouncedUpdateUI()">
+                        <input type="text" id="titleInput" aria-label="Main title" value="Vocabulary Quiz" onkeyup="debouncedUpdateUI()">
                         <label class="field-label">Subtitle</label>
-                        <input type="text" id="subInput" value="Unit Review" onkeyup="debouncedUpdateUI()">
+                        <input type="text" id="subInput" aria-label="Subtitle" value="Unit Review" onkeyup="debouncedUpdateUI()">
                         <label class="field-label" style="margin-top:6px;">Title &amp; Subtitle Scale</label>
                         <div class="slider-row">
-                            <input type="range" id="titleScale" min="0.4" max="1.5" step="0.05" value="1" oninput="updateTitleScale()">
+                            <input type="range" id="titleScale" aria-label="Title and subtitle scale" min="0.4" max="1.5" step="0.05" value="1" oninput="updateTitleScale()">
                             <span id="titleScaleVal" class="slider-val">1.00x</span>
                         </div>
                         <hr class="form-divider">
                         <label class="field-label">Paper Size</label>
-                        <select id="paperSize" onchange="updatePaperSize()">
+                        <select id="paperSize" aria-label="Paper size" onchange="updatePaperSize()">
                             <option value="a4">A4 (210 × 297 mm)</option>
                             <option value="letter">US Letter (8.5 × 11 in)</option>
                         </select>
                         <hr class="form-divider">
                         <label class="field-label">Watermark Image</label>
                         <div class="file-upload-wrapper">
-                            <input type="file" id="bgUpload" accept="image/*" onchange="handleImage(this)">
+                            <input type="file" id="bgUpload" aria-label="Background image" accept="image/*" onchange="handleImage(this)">
                             <div class="file-upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
                             <div class="file-upload-subtext">Click to upload (Max 2MB)</div>
                         </div>
                         <div class="slider-row" style="margin-top:8px;">
                             <span class="slider-label">Watermark Opacity</span>
-                            <input type="range" min="0" max="1" step="0.05" value="0.15"
+                            <input type="range" min="0" max="1" step="0.05" value="0.15" aria-label="Watermark opacity"
                                 oninput="updateOpacity(this.value)">
                         </div>
                         <button onclick="clearWatermark()" class="btn-remove-watermark"
@@ -279,7 +279,7 @@
                     </summary>
                     <div class="card-content">
                         <label class="field-label">Font Family</label>
-                        <select id="fontSelect" onchange="saveState(); updateUI()">
+                        <select id="fontSelect" aria-label="Font" onchange="saveState(); updateUI()">
                             <option value="'Inter', sans-serif">Clean (Inter)</option>
                             <option value="'Roboto', sans-serif">Modern (Roboto)</option>
                             <option value="'Lora', serif">Classic (Lora)</option>
@@ -287,7 +287,7 @@
                         </select>
                         <label class="field-label" style="margin-top:6px;">Global Font Scale</label>
                         <div class="slider-row">
-                            <input type="range" id="globalFontScale" min="0.7" max="1.5" step="0.05" value="1"
+                            <input type="range" id="globalFontScale" aria-label="Overall text size" min="0.7" max="1.5" step="0.05" value="1"
                                 oninput="updateGlobalFontScale()">
                             <span id="globalFontScaleVal" class="slider-val">1.00x</span>
                         </div>
@@ -297,31 +297,31 @@
                         <label class="field-label">Per-Page Font Scale</label>
                         <div class="slider-row">
                             <span class="slider-label">Notes List</span>
-                            <input type="range" id="scaleNotesFont" min="0.5" max="2.0" step="0.05" value="1"
+                            <input type="range" id="scaleNotesFont" aria-label="Vocabulary text size" min="0.5" max="2.0" step="0.05" value="1"
                                 oninput="focusPage(1); updatePageScales()">
                             <span id="scaleNotesFontVal" class="slider-val">1.00x</span>
                         </div>
                         <div class="slider-row">
                             <span class="slider-label">Search Bank</span>
-                            <input type="range" id="scaleWSFont" min="0.5" max="2.0" step="0.05" value="1"
+                            <input type="range" id="scaleWSFont" aria-label="Word search text size" min="0.5" max="2.0" step="0.05" value="1"
                                 oninput="focusPage(2); updatePageScales()">
                             <span id="scaleWSFontVal" class="slider-val">1.00x</span>
                         </div>
                         <div class="slider-row">
                             <span class="slider-label">Crossword Clues</span>
-                            <input type="range" id="scaleCWFont" min="0.5" max="2.0" step="0.05" value="1"
+                            <input type="range" id="scaleCWFont" aria-label="Crossword text size" min="0.5" max="2.0" step="0.05" value="1"
                                 oninput="focusPage(3); updatePageScales()">
                             <span id="scaleCWFontVal" class="slider-val">1.00x</span>
                         </div>
                         <div class="slider-row">
                             <span class="slider-label">Scramble Words</span>
-                            <input type="range" id="scaleScrFont" min="0.5" max="2.0" step="0.05" value="1"
+                            <input type="range" id="scaleScrFont" aria-label="Scramble text size" min="0.5" max="2.0" step="0.05" value="1"
                                 oninput="focusPage(4); updatePageScales()">
                             <span id="scaleScrFontVal" class="slider-val">1.00x</span>
                         </div>
                         <div class="slider-row">
                             <span class="slider-label">Answer Keys</span>
-                            <input type="range" id="scaleKeyFont" min="0.5" max="2.0" step="0.05" value="1"
+                            <input type="range" id="scaleKeyFont" aria-label="Answer key text size" min="0.5" max="2.0" step="0.05" value="1"
                                 oninput="focusPage(5); updatePageScales()">
                             <span id="scaleKeyFontVal" class="slider-val">1.00x</span>
                         </div>
@@ -335,7 +335,7 @@
                     <div class="card-content">
                         <label class="field-label">Term Column Width</label>
                         <div class="slider-row">
-                            <input type="range" id="notesTermWidth" min="10" max="50" value="27"
+                            <input type="range" id="notesTermWidth" aria-label="Term column width" min="10" max="50" value="27"
                                 oninput="focusPage(1); updateNotesStyles()">
                             <span id="notesWidthVal" class="slider-val">20%</span>
                         </div>
@@ -360,7 +360,7 @@
                     <div class="card-content">
                         <div class="input-row">
                             <label class="slider-label">Grid Size</label>
-                            <input type="number" id="wsGridSize" value="15" min="10" max="25" class="input-small-center"
+                            <input type="number" id="wsGridSize" aria-label="Word search grid size" value="15" min="10" max="25" class="input-small-center"
                                 onchange="debouncedGenerate()">
                         </div>
                         <div class="toggle-row"><label for="wsHardFiller">Harder Fillers</label><label class="switch"><input
@@ -368,26 +368,26 @@
                                     class="slider-switch"></span></label></div>
 
                         <label class="field-label" style="margin-top:6px;">Custom Fillers (Optional)</label>
-                        <input type="text" id="wsCustomFillers" placeholder="e.g. ABC or 123"
+                        <input type="text" id="wsCustomFillers" aria-label="Custom filler letters" placeholder="e.g. ABC or 123"
                             onchange="debouncedGenerate()" maxlength="50">
 
                         <hr class="form-divider">
                         <label class="field-label label-flex"><span>Grid Scale</span><span class="action-link"
                                 onclick="autoFit('search')">Auto-Fit</span></label>
                         <div style="display:flex;align-items:center;gap:8px;">
-                            <input type="range" id="scaleSearch" min="15" max="60" value="32" oninput="focusPage(2); document.getElementById('scaleSearchVal').textContent=this.value; renderActivePage(); saveState()">
+                            <input type="range" id="scaleSearch" aria-label="Word search grid scale" min="15" max="60" value="32" oninput="focusPage(2); document.getElementById('scaleSearchVal').textContent=this.value; renderActivePage(); saveState()">
                             <span id="scaleSearchVal" class="slider-val">32</span>
                         </div>
 
                         <div class="slider-row" style="margin-top:8px;">
                             <span class="slider-label">Line Width</span>
-                            <input type="range" id="wsLineWidth" min="0.5" max="4" step="0.5" value="1"
+                            <input type="range" id="wsLineWidth" aria-label="Word search line width" min="0.5" max="4" step="0.5" value="1"
                                 oninput="document.getElementById('wsLineWidthVal').textContent=parseFloat(this.value).toFixed(1); updateGridStyles()">
                             <span id="wsLineWidthVal" class="slider-val">1.0</span>
                         </div>
                         <div class="slider-row">
                             <span class="slider-label">Background Opacity</span>
-                            <input type="range" id="wsOpacity" min="0" max="1" step="0.05" value="1"
+                            <input type="range" id="wsOpacity" aria-label="Word search opacity" min="0" max="1" step="0.05" value="1"
                                 oninput="document.getElementById('wsOpacityVal').textContent=parseFloat(this.value).toFixed(2); updateGridStyles()">
                             <span id="wsOpacityVal" class="slider-val">1.00</span>
                         </div>
@@ -417,20 +417,20 @@
                         <label class="field-label label-flex"><span>Grid Scale</span><span class="action-link"
                                 onclick="autoFit('crossword')">Auto-Fit</span></label>
                         <div style="display:flex;align-items:center;gap:8px;">
-                            <input type="range" id="scaleCrossword" min="15" max="60" value="32"
+                            <input type="range" id="scaleCrossword" aria-label="Crossword grid scale" min="15" max="60" value="32"
                                 oninput="focusPage(3); document.getElementById('scaleCrosswordVal').textContent=this.value; renderActivePage(); saveState()">
                             <span id="scaleCrosswordVal" class="slider-val">32</span>
                         </div>
 
                         <div class="slider-row" style="margin-top:8px;">
                             <span class="slider-label">Line Width</span>
-                            <input type="range" id="cwLineWidth" min="0.5" max="4" step="0.5" value="1"
+                            <input type="range" id="cwLineWidth" aria-label="Crossword line width" min="0.5" max="4" step="0.5" value="1"
                                 oninput="document.getElementById('cwLineWidthVal').textContent=parseFloat(this.value).toFixed(1); updateGridStyles()">
                             <span id="cwLineWidthVal" class="slider-val">1.0</span>
                         </div>
                         <div class="slider-row">
                             <span class="slider-label">Background Opacity</span>
-                            <input type="range" id="cwOpacity" min="0" max="1" step="0.05" value="1"
+                            <input type="range" id="cwOpacity" aria-label="Crossword opacity" min="0" max="1" step="0.05" value="1"
                                 oninput="document.getElementById('cwOpacityVal').textContent=parseFloat(this.value).toFixed(2); updateGridStyles()">
                             <span id="cwOpacityVal" class="slider-val">1.00</span>
                         </div>
@@ -476,29 +476,49 @@
                 <div class="export-card">
                     <div class="input-row" style="margin-bottom: 20px;">
                         <label class="input-inline field-label" style="margin:0;">Filename</label>
-                        <input type="text" id="exportFilename" value="MyPuzzle" class="flex-2">
+                        <input type="text" id="exportFilename" aria-label="File name" value="MyPuzzle" class="flex-2">
                     </div>
                     <label class="field-label mb-8">Page Order (drag to reorder):</label>
                     <div id="page-order-list" class="sortable-list">
                         <div class="sortable-item" draggable="true" data-page="notes">
-                            <i class="fas fa-grip-vertical drag-handle"></i><input type="checkbox" id="sel-notes"
+                            <i class="fas fa-grip-vertical drag-handle"></i><input type="checkbox" id="sel-notes" aria-label="Include Vocabulary page"
                                 checked onchange="saveState(); updateUI()"><span>Notes</span>
                         </div>
                         <div class="sortable-item" draggable="true" data-page="ws">
-                            <i class="fas fa-grip-vertical drag-handle"></i><input type="checkbox" id="sel-ws" checked
+                            <i class="fas fa-grip-vertical drag-handle"></i><input type="checkbox" id="sel-ws" aria-label="Include Word Search page" checked
                                 onchange="saveState(); updateUI()"><span>Word Search</span>
                         </div>
                         <div class="sortable-item" draggable="true" data-page="cw">
-                            <i class="fas fa-grip-vertical drag-handle"></i><input type="checkbox" id="sel-cw" checked
+                            <i class="fas fa-grip-vertical drag-handle"></i><input type="checkbox" id="sel-cw" aria-label="Include Crossword page" checked
                                 onchange="saveState(); updateUI()"><span>Crossword</span>
                         </div>
                         <div class="sortable-item" draggable="true" data-page="scr">
-                            <i class="fas fa-grip-vertical drag-handle"></i><input type="checkbox" id="sel-scr" checked
+                            <i class="fas fa-grip-vertical drag-handle"></i><input type="checkbox" id="sel-scr" aria-label="Include Scramble page" checked
                                 onchange="saveState(); updateUI()"><span>Scramble</span>
                         </div>
+                        <div class="sortable-item" draggable="true" data-page="blank">
+                            <i class="fas fa-grip-vertical drag-handle"></i><input type="checkbox" id="sel-blank"
+                                aria-label="Include blank working page" onchange="saveState(); updateUI()"><span>Blank Working Page</span>
+                        </div>
                         <div class="sortable-item" draggable="true" data-page="key">
-                            <i class="fas fa-grip-vertical drag-handle"></i><input type="checkbox" id="sel-key" checked
+                            <i class="fas fa-grip-vertical drag-handle"></i><input type="checkbox" id="sel-key" aria-label="Include Answer Keys" checked
                                 onchange="saveState(); updateUI()"><span>Answer Keys</span>
+                        </div>
+                    </div>
+                    <div id="blank-work-options" class="blank-work-options" hidden>
+                        <div class="blank-work-row">
+                            <label for="blankWorkPattern">Working page pattern</label>
+                            <select id="blankWorkPattern" onchange="saveState(); updateUI()">
+                                <option value="lines">Writing lines</option>
+                                <option value="grid">Grid (5 mm)</option>
+                            </select>
+                        </div>
+                        <div class="blank-work-row">
+                            <label for="blankWorkLayout">Working page layout</label>
+                            <select id="blankWorkLayout" onchange="saveState(); updateUI()">
+                                <option value="full">Full page</option>
+                                <option value="two">Two columns</option>
+                            </select>
                         </div>
                     </div>
                     <label class="field-label" style="margin-top:18px;">Printing &amp; packaging</label>
@@ -517,7 +537,7 @@
                         carrying two students' work when printing double-sided.</div>
                     <div class="field-hint packet-summary" id="packet-summary" aria-live="polite"></div>
                     <div class="bulk-export-row">
-                        <input type="number" id="bulkCount" value="1" min="1" max="3" class="input-large-center">
+                        <input type="number" id="bulkCount" aria-label="Unique copies" value="1" min="1" max="3" class="input-large-center">
                         <span class="text-bold-small">Unique Copies (Bulk)</span>
                     </div>
                     <div id="bulk-limit-hint" class="bulk-limit-hint">Max 3 on Free plan — <a href="#" onclick="openLicenseModal(); return false;">Upgrade for 25</a></div>
@@ -546,6 +566,9 @@
                         class="fas fa-random" aria-hidden="true"></i> Scramble</button>
                 <button class="page-btn" onclick="showPage(5)" id="tab-p5" role="tab" aria-selected="false" aria-label="Answer Keys page"><i
                         class="fas fa-key" aria-hidden="true"></i> Keys</button>
+                <!-- Shown only while the Blank Working Page is ticked in Export -->
+                <button class="page-btn page-btn-work" onclick="showPage(6)" id="tab-p6" role="tab" aria-selected="false" aria-label="Blank working page" hidden><i
+                        class="fas fa-note-sticky" aria-hidden="true"></i> Working</button>
             </div>
             <div class="zoom-controls" role="group" aria-label="Zoom">
                 <button class="zoom-btn" onclick="adjustZoom(-0.1)" title="Zoom out" aria-label="Zoom out"><i class="fas fa-minus" aria-hidden="true"></i></button>
@@ -662,6 +685,28 @@
                 </div>
             </div>
 
+            <!-- Page 6: Blank working page (ruled lines or a grid). Same head as the worksheets. -->
+            <div id="page6" class="page page--working">
+                <div class="page-content">
+                    <div class="header">
+                        <div class="title-block">
+                            <h1 class="disp-title">Title</h1>
+                            <p class="disp-sub">Sub</p>
+                        </div>
+                        <span class="set-badge"></span>
+                    </div>
+                    <div class="meta-block">
+                        <div class="line"><span>Name:</span><i class="rule"></i></div>
+                        <div class="line line-date"><span>Date:</span><i class="rule"></i></div>
+                        <div class="line line-class"><span>Class:</span><i class="rule"></i></div>
+                    </div>
+                    <p class="disp-instruction"><span class="activity-chip">Working</span><span class="disp-instruction-text">Use this page for your working.</span></p>
+                    <div class="blank-work" id="blank-work-area" data-pattern="lines" data-layout="full"><div class="blank-work-pane"></div></div>
+                    <img class="watermark-img" src="" alt="">
+                    <div class="page-footer"><span class="page-footer-left"></span><span class="page-footer-right"></span></div>
+                </div>
+            </div>
+
         </div>
     </main>
 
@@ -701,7 +746,7 @@
             <div class="lic-panel active" data-panel="upgrade">
                 <div class="form-row" style="margin-bottom:12px;">
                     <label class="field-label">Your email (pre-fills checkout)</label>
-                    <input type="email" id="lic-checkout-email" class="full" placeholder="teacher@school.edu"
+                    <input type="email" id="lic-checkout-email" aria-label="Email for checkout" class="full" placeholder="teacher@school.edu"
                         autocomplete="email">
                 </div>
                 <div id="lic-plans" class="lic-plans">
@@ -718,7 +763,7 @@
                 </div>
                 <div class="form-row">
                     <label class="field-label">License Key</label>
-                    <input type="text" id="lic-key-input" class="full" placeholder="PSP-XXXXX-XXXXX-XXXXX-XXXXX"
+                    <input type="text" id="lic-key-input" aria-label="Licence key" class="full" placeholder="PSP-XXXXX-XXXXX-XXXXX-XXXXX"
                         autocomplete="off" spellcheck="false" style="font-family:monospace;letter-spacing:1px;">
                 </div>
                 <div id="lic-activate-status" class="lic-activate-status"></div>
@@ -733,7 +778,7 @@
         </div>
     </div>
 
-    <script src="bundle.js?v=75dcee634a"></script>
+    <script src="bundle.js?v=aae8e3e4a7"></script>
 </body>
 
 </html>

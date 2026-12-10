@@ -183,7 +183,7 @@ export function drawLeader(doc, x1, x2, y, { color = [150, 150, 150], lineWidth 
  *
  * @returns {boolean} whether anything was drawn
  */
-export function drawRuledArea(doc, x, y, w, h, { pScale = 1, pdfFont = 'helvetica', label = 'NOTES', lineGap = 9 } = {}) {
+export function drawRuledArea(doc, x, y, w, h, { pScale = 1, pdfFont = 'helvetica', label = 'NOTES', lineGap = 10 } = {}) {
     const gap = lineGap * pScale;
     if (h < gap * 2.5) return false;
 

@@ -1403,6 +1403,65 @@ body.sidebar-closed .toggle-sidebar {
     text-transform: uppercase;
 }
 
+/* Blank working page (Export: Blank Working Page). A writing area drawn in CSS
+   with the PDF's pitches: 10 mm ruled lines, or a 5 mm grid, as one area or two
+   columns with a centre rule. Paper literals only (the sheet stays white in dark mode). */
+.page-btn[hidden] { display: none; }
+/* The sheet's min-height does not size .page-content, so the writing area (flex: 1)
+   would collapse on a page with no puzzle. Fill the sheet less its 15 mm padding. */
+.page--working .page-content { min-height: calc(var(--page-height) - 30mm); }
+.blank-work-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 4px 0 14px;
+}
+.blank-work-options[hidden] { display: none; }
+.blank-work-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.blank-work-row label {
+    padding: 0;
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+.blank-work-row select { width: 100%; }
+.blank-work {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    margin-top: 6px;
+}
+.blank-work[data-layout="two"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 8mm;
+}
+.blank-work-pane {
+    position: relative;
+    min-width: 0;
+}
+.blank-work[data-layout="two"] .blank-work-pane + .blank-work-pane::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -4mm;
+    border-left: 0.35mm solid #aaaaaa;
+}
+.blank-work[data-pattern="lines"] .blank-work-pane {
+    background-image: repeating-linear-gradient(to bottom,
+        transparent 0, transparent calc(10mm - 0.2mm), #8c8c8c calc(10mm - 0.2mm), #8c8c8c 10mm);
+}
+.blank-work[data-pattern="grid"] .blank-work-pane {
+    background-image:
+        repeating-linear-gradient(to right, transparent 0, transparent calc(5mm - 0.2mm), #afafaf calc(5mm - 0.2mm), #afafaf 5mm),
+        repeating-linear-gradient(to bottom, transparent 0, transparent calc(5mm - 0.2mm), #afafaf calc(5mm - 0.2mm), #afafaf 5mm);
+}
+
 .puzzle-area {
     flex: 1;
     display: flex;
