@@ -179,8 +179,9 @@
         <div class="brand">
             <h1 title="Puzzle Suite v60.3"><span class="brand-icon" aria-hidden="true"><i class="fas fa-puzzle-piece"></i></span><span class="brand-name">Puzzle Suite</span></h1>
             <div class="brand-actions" role="toolbar" aria-label="App actions">
-                <button id="pro-badge-btn" class="pro-badge-btn" onclick="openLicenseModal()"
-                    title="Upgrade to Pro">Go Pro</button>
+                <!-- Plan pill: the plan's name; opens Plan and usage (ui/planDashboard.js) -->
+                <button type="button" class="plan-pill" id="plan-pill" data-plan="free" onclick="openPlanDialog()"
+                    title="Your plan: Free. Open plan and usage" aria-label="Free plan. Open plan and usage">Free</button>
                 <button onclick="toggleDarkMode()" title="Toggle Dark Mode" id="btn-dark"
                     aria-label="Toggle dark mode"><i class="fas fa-moon" aria-hidden="true"></i></button>
                 <button onclick="downloadConfig()" title="Save config" aria-label="Save configuration"><i
@@ -282,8 +283,8 @@
                         <select id="fontSelect" aria-label="Font" onchange="saveState(); updateUI()">
                             <option value="'Inter', sans-serif">Clean (Inter)</option>
                             <option value="'Roboto', sans-serif">Modern (Roboto)</option>
-                            <option value="'Lora', serif">Classic (Lora)</option>
-                            <option value="'Comic Neue', cursive">Playful (Comic)</option>
+                            <option value="'Lora', serif" data-feature="premium_fonts">Classic (Lora)</option>
+                            <option value="'Comic Neue', cursive" data-feature="premium_fonts">Playful (Comic)</option>
                         </select>
                         <label class="field-label" style="margin-top:6px;">Global Font Scale</label>
                         <div class="slider-row">
@@ -540,8 +541,21 @@
                         <input type="number" id="bulkCount" aria-label="Unique copies" value="1" min="1" max="3" class="input-large-center">
                         <span class="text-bold-small">Unique Copies (Bulk)</span>
                     </div>
-                    <div id="bulk-limit-hint" class="bulk-limit-hint">Max 3 on Free plan — <a href="#" onclick="openLicenseModal(); return false;">Upgrade for 25</a></div>
+                    <div id="bulk-limit-hint" class="bulk-limit-hint">Up to 3 copies in one export on the Free plan. <a href="#" onclick="openPlanDialog(); return false;">Plan and usage</a></div>
                 </div>
+            </div>
+        </div>
+        <!-- Usage meter: this month's copies, with this export's copies drawn on the
+             same bar. Filled by renderPlanUI() (ui/planDashboard.js); hidden when uncapped. -->
+        <div class="usage-dock" id="usage-dock" hidden>
+            <div class="usage-dock-head">
+                <span class="usage-dock-title" id="usage-dock-title">Copies this month</span>
+                <span class="usage-dock-count" id="usage-dock-count"></span>
+            </div>
+            <div class="meter" id="usage-dock-meter"></div>
+            <div class="usage-dock-foot">
+                <p class="usage-dock-note" id="usage-dock-note" aria-live="polite"></p>
+                <button type="button" class="usage-dock-link" onclick="openPlanDialog()">Plan and usage</button>
             </div>
         </div>
         <div class="footer-actions">
@@ -710,75 +724,82 @@
         </div>
     </main>
 
-    <!-- License / Upgrade Modal -->
-    <div id="license-modal-overlay" role="presentation" style="display:none;">
-        <div class="modal lic-modal" role="dialog" aria-modal="true" aria-labelledby="lic-modal-heading">
-
-            <div class="lic-modal-header">
-                <h3 class="modal-title" id="lic-modal-heading">
-                    <i class="fas fa-star" style="color:var(--primary);"></i> Puzzle Suite License
-                </h3>
-                <button class="btn-sec btn-auto lic-modal-close" onclick="closeLicenseModal()" aria-label="Close">
-                    <i class="fas fa-times"></i>
-                </button>
+    <!-- Plan and usage: copies used this month and week, the plans, upgrade or billing,
+         and the account. Filled by ui/planDashboard.js; opened from the plan pill, the
+         usage meter and any upgrade prompt. -->
+    <dialog id="plan-dialog" class="plan-dialog" aria-labelledby="pd-title">
+        <header class="pd-head">
+            <div>
+                <h2 id="pd-title" class="pd-title">Plan and usage</h2>
+                <p class="pd-lead" id="pd-lead"></p>
+                <p class="pd-prompt" id="pd-prompt" role="status" hidden></p>
             </div>
-
-            <!-- Current plan status -->
-            <div class="lic-status-row">
-                <div id="lic-status"><span class="lic-tier lic-tier--free">Free Plan</span></div>
-                <button class="btn-sec btn-auto" onclick="deactivateLicense()" id="lic-deactivate-btn"
-                    title="Remove license from this device" style="font-size:0.75rem;">Remove key</button>
-            </div>
-
-            <!-- PDF page usage meter for the current month -->
-            <div id="lic-usage" class="lic-usage" style="display:none;"></div>
-
-            <!-- Prompt message (shown when opened via upgrade prompt) -->
-            <div id="upgrade-prompt-msg" class="lic-upgrade-prompt" style="display:none;"></div>
-
-            <!-- Tabs -->
-            <div class="lic-tabs">
-                <button class="lic-tab active" data-tab="upgrade" onclick="_switchLicTab('upgrade')">Upgrade</button>
-                <button class="lic-tab" data-tab="activate" onclick="_switchLicTab('activate')">I have a key</button>
-            </div>
-
-            <!-- Upgrade panel -->
-            <div class="lic-panel active" data-panel="upgrade">
-                <div class="form-row" style="margin-bottom:12px;">
-                    <label class="field-label">Your email (pre-fills checkout)</label>
-                    <input type="email" id="lic-checkout-email" aria-label="Email for checkout" class="full" placeholder="teacher@school.edu"
-                        autocomplete="email">
+            <button type="button" class="pd-close" onclick="closePlanDialog()" aria-label="Close plan and usage"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+        </header>
+        <div class="pd-body">
+            <section class="pd-section" aria-labelledby="pd-usage-title">
+                <h3 class="section-label" id="pd-usage-title">Copies</h3>
+                <div id="pd-usage">
+                    <div class="pd-windows">
+                        <div class="pd-window pd-window--month" id="pd-month"></div>
+                        <div class="pd-window" id="pd-week"></div>
+                    </div>
+                    <p class="pd-note">One copy is one set of puzzles in an export, with its answer key. Ten unique copies use ten.</p>
                 </div>
-                <div id="lic-plans" class="lic-plans">
-                    <div class="lic-plans-loading">Loading plans…</div>
+                <p class="pd-note" id="pd-uncapped" hidden>This plan has no copy limit.</p>
+            </section>
+            <section class="pd-section" aria-labelledby="pd-plans-title">
+                <div class="pd-plans-head">
+                    <h3 class="section-label" id="pd-plans-title">Plans</h3>
+                    <div class="pd-interval" role="radiogroup" aria-label="Billing period">
+                        <label><input type="radio" name="pd-interval" value="monthly" checked onchange="setPlanInterval(this.value)"><span>Monthly</span></label>
+                        <label><input type="radio" name="pd-interval" value="yearly" onchange="setPlanInterval(this.value)"><span>Yearly</span></label>
+                    </div>
                 </div>
-                <p class="lic-fine-print">After payment you'll receive a license key by email. Subscriptions can be cancelled any time via Stripe.</p>
-            </div>
-
-            <!-- Activate panel -->
-            <div class="lic-panel" data-panel="activate">
-                <!-- Post-checkout success message -->
-                <div id="checkout-success-msg" class="lic-success-banner" style="display:none;">
-                    <i class="fas fa-check-circle"></i> Payment successful! Check your email for your license key, then paste it below.
+                <table class="pd-plan-table" id="pd-plan-table">
+                    <caption class="sr-only">Free and Pro plans compared</caption>
+                    <thead>
+                        <tr>
+                            <td></td>
+                            <th scope="col" data-col="free"><span class="pd-plan-name">Free</span><span class="pd-plan-cap" id="pd-cap-free"></span></th>
+                            <th scope="col" data-col="pro"><span class="pd-plan-name">Pro</span><span class="pd-plan-cap" id="pd-cap-pro"></span></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div class="pd-plan-foot">
+                    <p class="pd-note" id="pd-saving"></p>
+                    <div class="pd-plan-action" id="pd-plan-action"></div>
+                    <p class="pd-note" id="pd-plan-note" aria-live="polite"></p>
                 </div>
-                <div class="form-row">
-                    <label class="field-label">License Key</label>
-                    <input type="text" id="lic-key-input" aria-label="Licence key" class="full" placeholder="PSP-XXXXX-XXXXX-XXXXX-XXXXX"
-                        autocomplete="off" spellcheck="false" style="font-family:monospace;letter-spacing:1px;">
+            </section>
+            <section class="pd-section pd-account" id="account-panel" aria-labelledby="pd-account-title">
+                <h3 class="section-label" id="pd-account-title">Account</h3>
+                <div id="account-out">
+                    <p class="pd-note">Sign in to keep your plan and copy count on any device. Free puzzles need no account.</p>
+                    <label class="account-label" for="signin-email">Email address</label>
+                    <div class="account-row">
+                        <input type="email" id="signin-email" class="account-input" autocomplete="email" placeholder="name@example.com">
+                        <button type="button" class="btn-sec" id="signin-email-btn" onclick="handleSignInEmail()">Email me a sign-in link</button>
+                    </div>
+                    <div class="account-row">
+                        <button type="button" class="btn-sec" id="signin-google-btn" onclick="handleProviderSignIn('google')"><i class="fab fa-google" aria-hidden="true"></i> Sign in with Google</button>
+                        <button type="button" class="btn-sec" id="signin-microsoft-btn" onclick="handleProviderSignIn('microsoft')"><i class="fab fa-microsoft" aria-hidden="true"></i> Sign in with Microsoft</button>
+                    </div>
                 </div>
-                <div id="lic-activate-status" class="lic-activate-status"></div>
-                <div class="modal-actions" style="margin-top:16px;">
-                    <button class="btn-sec btn-auto" onclick="closeLicenseModal()">Cancel</button>
-                    <button class="btn-main btn-auto" id="lic-activate-btn" onclick="activateLicenseKey()">
-                        <i class="fas fa-key"></i> Activate
-                    </button>
+                <div id="account-in" style="display:none;">
+                    <p class="pd-note">Signed in as <strong id="account-email"></strong>.</p>
+                    <div class="account-row">
+                        <button type="button" class="btn-sec" onclick="handleSignOut()">Sign out</button>
+                    </div>
                 </div>
-            </div>
-
+                <p class="pd-note account-status" id="signin-status" role="status" aria-live="polite"></p>
+                <p class="pd-note account-status" id="account-note"></p>
+            </section>
         </div>
-    </div>
+    </dialog>
 
-    <script src="bundle.js?v=aae8e3e4a7"></script>
+    <script src="bundle.js?v=a1a399db11"></script>
 </body>
 
 </html>

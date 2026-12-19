@@ -109,3 +109,10 @@ test('the yearly saving comes from the prices in the config', () => {
     assert.equal(yearlySaving({ monthly: { amount: 5 }, yearly: { amount: 80 } }), 0);
     assert.equal(yearlySaving({ monthly: { amount: 8 } }), 0);
 });
+
+test('plan table labels are in sentence case', async () => {
+    const { sentenceCase } = await import('../ui/planDashboard.js');
+    assert.equal(sentenceCase('Premium Fonts'), 'Premium fonts');
+    assert.equal(sentenceCase('More copies per export'), 'More copies per export');
+    assert.equal(sentenceCase('Import CSV'), 'Import CSV');
+});

@@ -24,14 +24,9 @@
       "scope": "#ai-modal-overlay"
     },
     {
-      "name": "licence modal",
-      "setup": "window.openLicenseModal()",
-      "scope": "#license-modal-overlay"
-    },
-    {
-      "name": "licence key tab",
-      "setup": "window.openLicenseModal(); window._switchLicTab('key')",
-      "scope": "#license-modal-overlay"
+      "name": "plan and usage",
+      "setup": "localStorage.setItem('puzzleSuiteUsageV1', JSON.stringify({})); window.showUpgradePrompt('The Free plan holds up to 30 words in one puzzle set. Pro holds up to 50.')",
+      "scope": "#plan-dialog"
     },
     {
       "name": "paper: vocabulary",

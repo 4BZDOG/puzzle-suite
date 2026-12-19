@@ -82,6 +82,21 @@ jobs:
       - name: Build and check contrast
         run: npm run check:contrast
 
+      # Screenshots of the sidebar and the Plan and usage dialog at desktop and
+      # tablet widths, for review before a UI change merges (tools/ui-shots.mjs).
+      # Fails on a script error in the page. --log also prints them in this log.
+      - name: UI screenshots
+        if: ${{ !cancelled() }}
+        run: node tools/ui-shots.mjs ui-shots --log
+
+      - name: Upload UI screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshots
+          path: ui-shots/
+          retention-days: 14
+
   # ── 2. Build ────────────────────────────────────────────────────────────────
   build:
     name: Build bundle

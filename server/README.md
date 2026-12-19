@@ -1,3 +1,7 @@
+> **Legacy (December 2026).** The app no longer uses this server. Billing now
+> runs through the Cloudflare Worker in [`../stripe-worker/`](../stripe-worker/README.md),
+> ported from maths-suite. This folder is kept for reference only.
+
 # Puzzle Suite — Payment Server
 
 Node.js + Express + SQLite server that handles Stripe payments, license key issuance and validation, and an admin dashboard.

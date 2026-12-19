@@ -31,7 +31,24 @@ import { setupDragAndDrop } from './ui/dropZone.js';
 import { processImport, handleDroppedFile } from './import-export/importWords.js';
 import { downloadConfig } from './import-export/exportConfig.js';
 
-import { licenseManager, TIERS } from './license/licenseManager.js';
+import {
+    TIER, FEATURE, hasFeature, getCurrentTier, isAdmin, disableAdminMode, unlockAdmin,
+    getWordLimit, getBulkExportLimit, requestedExportCopies,
+} from './payments/access.js';
+import { isPlanConfigured } from './payments/plans.js';
+import { copyLimitMessage } from './payments/copies.js';
+import { usageView, readLocalUsage, recordLocalExport, LOCAL_USAGE_KEY } from './payments/usage.js';
+import { pruneExpiredSession } from './payments/session.js';
+import {
+    handleCheckoutReturn, initiateCheckout, openCustomerPortal, refreshSession,
+    reserveCopies, releaseCopies, getCopyStatus,
+} from './payments/stripe.js';
+import {
+    handleSignInReturn, requestEmailLink, providerSignInUrl, signOut, signedInEmail, signInAvailable,
+} from './payments/signin.js';
+import {
+    renderPlanUI, setPlanHandlers, openPlanDialog, closePlanDialog, setPlanInterval, bindPlanDialog,
+} from './ui/planDashboard.js';
 
 // =============================================================
 // Constants
@@ -391,12 +408,12 @@ function updateWord(i, f, v) {
 }
 
 function addWordRow() {
-    const wordLimit = licenseManager.getLimit('words');
+    const wordLimit = getWordLimit();
     if (state.words.length >= wordLimit) {
-        if (licenseManager.isPro) {
+        if (hasFeature(FEATURE.LARGE_WORD_LIST)) {
             showToast(`Maximum ${wordLimit} words reached.`, 'warning');
         } else {
-            showUpgradePrompt(`Free plan is limited to ${wordLimit} words. Upgrade to Pro for up to 50 words.`);
+            showUpgradePrompt(`The Free plan holds up to ${wordLimit} words in one puzzle set. Pro holds up to 50.`);
         }
         return;
     }
@@ -693,35 +710,41 @@ function aiImportSelected() {
 }
 
 // =============================================================
-// License / upgrade UI
+// Plan, usage and billing (payments/ + ui/planDashboard.js)
 // =============================================================
+// Ported from maths-suite. Tiers, limits and prices live in payments/config.js;
+// the Cloudflare Worker (stripe-worker/) is the only server. While no worker URL
+// is configured, nothing here makes a network call: every export is allowed and
+// counted in this browser, and the plan dialog says Pro cannot be bought yet.
 
-function _updateProBadge() {
-    const badge = document.getElementById('pro-badge-btn');
-    if (!badge) return;
-    const tier = licenseManager.tier;
-    // The pill shares the single-row brand band (DESIGN.md §3), which leaves it
-    // about 70 px: keep the text short and put the full plan name in the title.
-    if (tier === 'free') {
-        badge.textContent = 'Go Pro';
-        badge.title = 'Upgrade to Pro';
-        badge.classList.remove('pro-badge--active');
-    } else {
-        const label = (TIERS[tier] || TIERS.free).label;
-        badge.textContent = label.replace(/^Lifetime\s+/, '');
-        badge.title = `${label} licence active: manage your licence`;
-        badge.classList.add('pro-badge--active');
-    }
+const PLAN_LABEL = { [TIER.FREE]: 'Free', [TIER.PRO]: 'Pro', [TIER.ADMIN]: 'Admin' };
+
+/**
+ * Bring every tier-dependent control in line with the current session: the
+ * plan pill, meter and dialog, the per-export copy limit, premium font options
+ * and the account card. Safe to call at any time.
+ */
+function renderTierUI() {
+    _updateBulkLimit();
+    _markLockedOptions();
+    renderAccountPanel(isAdmin());
+    refreshUsage();
 }
 
 function _updateBulkLimit() {
     const input = document.getElementById('bulkCount');
     if (!input) return;
-    const max = licenseManager.getLimit('bulkSets');
-    if (parseInt(input.max, 10) !== max) {
-        input.max = max;
-        const hint = document.getElementById('bulk-limit-hint');
-        if (hint) hint.textContent = `Max ${max} on ${(TIERS[licenseManager.tier] || TIERS.free).label} plan`;
+    const max = getBulkExportLimit();
+    input.max = max;
+    const hint = document.getElementById('bulk-limit-hint');
+    if (hint) {
+        const tier = getCurrentTier();
+        hint.replaceChildren(`Up to ${max} copies in one export on the ${PLAN_LABEL[tier] ?? 'Free'} plan. `);
+        const link = document.createElement('a');
+        link.href = '#';
+        link.textContent = 'Plan and usage';
+        link.addEventListener('click', e => { e.preventDefault(); openPlanDialog(); });
+        hint.append(link);
     }
     if (parseInt(input.value, 10) > max) {
         input.value = max;
@@ -729,172 +752,232 @@ function _updateBulkLimit() {
     }
 }
 
-function openLicenseModal() {
-    const modal = document.getElementById('license-modal-overlay');
-    if (!modal) return;
-    _refreshLicenseModal();
-    modal.style.display = 'flex';
+/** Options marked data-feature (premium fonts) say "Pro" while they are locked. */
+function _markLockedOptions() {
+    document.querySelectorAll('option[data-feature]').forEach(opt => {
+        if (!opt.dataset.label) opt.dataset.label = opt.textContent;
+        const locked = !hasFeature(opt.dataset.feature);
+        opt.textContent = locked ? `${opt.dataset.label} (Pro)` : opt.dataset.label;
+    });
 }
 
-function closeLicenseModal() {
-    const modal = document.getElementById('license-modal-overlay');
-    if (modal) modal.style.display = 'none';
-}
-
+/**
+ * Open the Plan and usage dialog with a line saying why: a locked feature or a
+ * full allowance. Called from the PDF export and the word list.
+ */
 function showUpgradePrompt(message) {
-    const el = document.getElementById('upgrade-prompt-msg');
+    const el = document.getElementById('pd-prompt');
     if (el) {
         el.textContent = message || 'Upgrade to Pro to unlock this feature.';
-        el.style.display = 'block';
+        el.hidden = false;
     }
-    openLicenseModal();
-    _switchLicTab('upgrade');
+    openPlanDialog();
 }
 
-function _switchLicTab(tabName) {
-    document.querySelectorAll('.lic-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
-    document.querySelectorAll('.lic-panel').forEach(p => p.classList.toggle('active', p.dataset.panel === tabName));
+function _openPlanDialog() {
+    const el = document.getElementById('pd-prompt');
+    if (el) el.hidden = true;
+    openPlanDialog();
 }
 
-function _refreshLicenseModal() {
-    const tier = licenseManager.tier;
-    const info = licenseManager.info;
-    const statusEl = document.getElementById('lic-status');
-    if (statusEl) {
-        if (tier === 'free') {
-            statusEl.innerHTML = '<span class="lic-tier lic-tier--free">Free Plan</span>';
-        } else {
-            const label = escapeHTML((TIERS[tier] || TIERS.free).label);
-            const expiry = info?.expiresAt ? ` · expires ${new Date(info.expiresAt).toLocaleDateString()}` : '';
-            const email = info?.email ? ` <span class="lic-email">${escapeHTML(info.email)}</span>` : '';
-            statusEl.innerHTML = `<span class="lic-tier lic-tier--pro">${label}</span>${email}${expiry}`;
-        }
+// ---- Copy usage: plan pill, sidebar meter, Plan and usage dialog ----------
+// The worker's count (GET /api/copies) once the payment server is deployed;
+// otherwise the tally this browser keeps (payments/usage.js). The meter also
+// draws the copies the next export would use, from the Unique copies input.
+let _usageStatus = null;
+
+function _localUsage() {
+    try { return readLocalUsage(localStorage.getItem(LOCAL_USAGE_KEY)); } catch { return null; }
+}
+
+function _pendingCopies() {
+    return requestedExportCopies(document.getElementById('bulkCount')?.value);
+}
+
+/** Redraw the pill, meter and dialog from the last known usage (no network). */
+function drawUsage() {
+    const tier = getCurrentTier();
+    renderPlanUI(tier, usageView({ tier, status: _usageStatus, local: _localUsage(), pending: _pendingCopies() }));
+}
+
+/** Ask the worker for this week's and month's usage, then redraw. */
+async function refreshUsage() {
+    drawUsage();
+    _usageStatus = await getCopyStatus();
+    drawUsage();
+}
+
+/** Count an export in this browser's tally (used while the worker is not answering). */
+function _recordExportLocally(copies) {
+    try {
+        localStorage.setItem(LOCAL_USAGE_KEY, recordLocalExport(localStorage.getItem(LOCAL_USAGE_KEY), { copies }));
+    } catch { /* storage full or blocked: the meter just shows less */ }
+}
+
+/**
+ * Export with the copy allowance: reserve the copies on the worker first. A
+ * refusal (429) stops the export and says when the allowance resets; a failed
+ * export gives its copies back. An unconfigured or unreachable worker never
+ * stops an export.
+ */
+async function exportWithAllowance() {
+    const copies = requestedExportCopies(document.getElementById('bulkCount')?.value);
+    const r = await reserveCopies(copies, { worked: 0 });
+    if (r.status === 'limit') {
+        // The refusal carries this week's and month's counts: show them on the meter.
+        if (r.body?.used) { _usageStatus = r.body; drawUsage(); }
+        const msg = copyLimitMessage(r.body);
+        if (getCurrentTier() === TIER.FREE) showUpgradePrompt(msg);
+        else showToast(msg, 'warning');
+        return false;
     }
-    // Populate plans (uses cache after first load)
-    _loadPlansUI();
-    // Populate PDF page usage meter (async, non-blocking)
-    _refreshUsageMeter();
+    const done = await exportPDF({ copies });
+    if (!done) await releaseCopies(r.token, 0);
+    // No worker answered, so nothing counted the export: count it in this browser.
+    if (done && r.status === 'unchecked' && getCurrentTier() !== TIER.ADMIN) _recordExportLocally(copies);
+    refreshUsage();
+    return done;
 }
 
-async function _refreshUsageMeter() {
-    const el = document.getElementById('lic-usage');
+// ---- Account: sign in by email link, Google or Microsoft ------------------
+
+/**
+ * Account card in the Plan and usage dialog: sign-in options, or the signed-in
+ * email with Sign out. Hidden in admin mode. Sign-in buttons are disabled until
+ * a worker is configured.
+ */
+function renderAccountPanel(adminOn) {
+    const panel = document.getElementById('account-panel');
+    if (!panel) return;
+    panel.hidden = adminOn;
+    if (adminOn) return;
+
+    const email = signedInEmail();
+    const ready = signInAvailable();
+    const out = document.getElementById('account-out');
+    const inn = document.getElementById('account-in');
+    if (out) out.style.display = email ? 'none' : '';
+    if (inn) inn.style.display = email ? '' : 'none';
+    const who = document.getElementById('account-email');
+    if (who) who.textContent = email ?? '';
+    for (const id of ['signin-email-btn', 'signin-google-btn', 'signin-microsoft-btn']) {
+        const btn = document.getElementById(id);
+        if (btn) btn.disabled = !ready;
+    }
+    const note = document.getElementById('account-note');
+    if (note) note.textContent = ready ? '' : 'Sign-in is not available yet.';
+}
+
+function setSigninStatus(message, ok) {
+    const el = document.getElementById('signin-status');
     if (!el) return;
-    const usage = await licenseManager.getUsage();
-    if (!usage) { el.style.display = 'none'; return; }
-    const { pagesUsed = 0, pageLimit } = usage;
-    if (pageLimit == null) {
-        el.innerHTML = `<div class="lic-usage-label">PDF pages this month: <strong>${pagesUsed.toLocaleString()}</strong> · Unlimited</div>`;
-    } else {
-        const pct = Math.min(100, Math.round((pagesUsed / pageLimit) * 100));
-        const near = pct >= 80;
-        el.innerHTML = `
-            <div class="lic-usage-label">PDF pages this month: <strong>${pagesUsed.toLocaleString()} / ${pageLimit.toLocaleString()}</strong></div>
-            <div class="lic-usage-bar"><div class="lic-usage-fill${near ? ' lic-usage-fill--warn' : ''}" style="width:${pct}%"></div></div>`;
-    }
-    el.style.display = 'block';
+    el.textContent = message;
+    el.dataset.state = ok ? 'ok' : 'error';
 }
 
-let _cachedPlans = null;
+/** Emails a sign-in link to the address typed in the account card. */
+async function handleSignInEmail() {
+    const input = document.getElementById('signin-email');
+    const btn   = document.getElementById('signin-email-btn');
+    if (btn) btn.disabled = true;
+    try {
+        const r = await requestEmailLink(input?.value ?? '');
+        setSigninStatus(r.message, r.ok);
+    } finally {
+        if (btn) btn.disabled = !signInAvailable();
+    }
+}
 
-async function _loadPlansUI() {
-    const container = document.getElementById('lic-plans');
-    if (!container) return;
-    // Use cached plans to avoid a network hit every time the modal opens
-    if (_cachedPlans) { _renderPlans(container, _cachedPlans); return; }
-    container.innerHTML = '<div class="lic-plans-loading">Loading plans…</div>';
-    const plans = await licenseManager.getPlans().catch(() => []);
-    if (!plans.length) {
-        container.innerHTML = '<p style="color:var(--text-muted);font-size:0.85rem">Could not load plan info. Make sure the server is running.</p>';
+/** Sends the browser to Google or Microsoft to sign in. */
+async function handleProviderSignIn(provider) {
+    const r = await providerSignInUrl(provider);
+    if (!r.ok) { setSigninStatus(r.message, false); return; }
+    window.location.assign(r.url);
+}
+
+/** Signs this browser out and returns it to the free plan. */
+async function handleSignOut() {
+    await signOut();
+    renderTierUI();
+    showToast('Signed out. This browser is now on the free plan.', 'success');
+}
+
+// ---- Stripe Checkout and the billing portal --------------------------------
+
+/**
+ * Start Stripe Checkout for a Pro plan. Shows "not available yet" when that
+ * plan has no Price ID or worker yet.
+ * @param {HTMLButtonElement} btn
+ * @param {'monthly'|'yearly'} [interval='monthly']
+ */
+async function _handleUpgradeClick(btn, interval = 'monthly') {
+    if (!isPlanConfigured(interval)) {
+        showToast('Pro is not available yet. Check back soon.', 'info');
         return;
     }
-    _cachedPlans = plans;
-    _renderPlans(container, plans);
-}
-
-function _renderPlans(container, plans) {
-    container.innerHTML = plans.map(p => {
-        const id    = escapeHTML(p.id);
-        const label = escapeHTML(p.label);
-        const price = escapeHTML(p.price);
-        const note  = p.priceNote ? `<div class="lic-plan-note">${escapeHTML(p.priceNote)}</div>` : '';
-        const feats = (p.features || []).map(f => `<li>${escapeHTML(f)}</li>`).join('');
-        return `
-        <div class="lic-plan-card${p.popular ? ' lic-plan-card--popular' : ''}">
-            ${p.popular ? '<div class="lic-popular-badge">Most Popular</div>' : ''}
-            <div class="lic-plan-name">${label}</div>
-            <div class="lic-plan-price">${price}</div>
-            ${note}
-            <ul class="lic-plan-features">${feats}</ul>
-            <button class="btn-main lic-buy-btn" onclick="startCheckout('${id}')">
-                Get ${label}
-            </button>
-        </div>`;
-    }).join('');
-}
-
-async function activateLicenseKey() {
-    const input = document.getElementById('lic-key-input');
-    const statusEl = document.getElementById('lic-activate-status');
-    if (!input || !statusEl) return;
-
-    const key = input.value.trim();
-    if (!key) { statusEl.textContent = 'Please enter your license key.'; statusEl.className = 'lic-activate-status error'; return; }
-
-    const btn = document.getElementById('lic-activate-btn');
-    if (btn) btn.disabled = true;
-    statusEl.textContent = 'Validating…'; statusEl.className = 'lic-activate-status';
-
-    const result = await licenseManager.activateKey(key);
-    if (btn) btn.disabled = false;
-
-    if (result.ok) {
-        statusEl.textContent = `Activated! Plan: ${(TIERS[result.plan] || TIERS.free).label}`;
-        statusEl.className = 'lic-activate-status success';
-        input.value = '';
-        // onChange already handles _updateProBadge + _updateBulkLimit
-        _refreshLicenseModal();
-        showToast(`${(TIERS[result.plan] || TIERS.free).label} activated!`, 'success');
-    } else {
-        statusEl.textContent = result.reason || 'Invalid key. Please check and try again.';
-        statusEl.className = 'lic-activate-status error';
-    }
-}
-
-function deactivateLicense() {
-    if (!confirm('Remove your license key from this device?')) return;
-    licenseManager.deactivate();
-    // onChange already handles _updateProBadge + _updateBulkLimit
-    _refreshLicenseModal();
-    showToast('License removed from this device.', 'success');
-}
-
-async function startCheckout(planId) {
-    const emailEl = document.getElementById('lic-checkout-email');
-    const email = emailEl ? emailEl.value.trim() : '';
+    const label = btn.textContent;
+    btn.disabled    = true;
+    btn.textContent = 'Opening checkout…';
     try {
-        await licenseManager.startCheckout(planId, email);
-    } catch (err) {
-        showToast(err.message, 'error');
+        await initiateCheckout(TIER.PRO, interval);
+    } catch (_e) {
+        showToast('Could not start checkout. Please try again.', 'error');
+        btn.disabled    = false;
+        btn.textContent = label;
     }
 }
 
-function _handleCheckoutReturn() {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('checkout') === 'success') {
-        // Clean URL
-        history.replaceState({}, '', window.location.pathname);
-        // Show activation instructions
-        showToast('Payment successful! Check your email for your license key.', 'success');
-        setTimeout(() => {
-            openLicenseModal();
-            _switchLicTab('activate');
-            const msg = document.getElementById('checkout-success-msg');
-            if (msg) msg.style.display = 'block';
-        }, 500);
-    } else if (params.get('checkout') === 'cancel') {
-        history.replaceState({}, '', window.location.pathname);
-        showToast('Checkout cancelled.', 'warning');
+/** Open the Stripe billing portal for a Pro subscriber (cancel, card, plan). */
+async function _handleManageBilling(btn) {
+    const label = btn.textContent;
+    btn.disabled    = true;
+    btn.textContent = 'Opening billing…';
+    try {
+        await openCustomerPortal();
+    } catch (_e) {
+        showToast('Could not open billing. Please try again.', 'error');
+        btn.disabled    = false;
+        btn.textContent = label;
     }
+}
+
+// ---- Admin mode (owner and QA testing) -------------------------------------
+
+/**
+ * Ctrl/Cmd+Shift+A: ask for the admin secret and switch on Admin (every
+ * feature, no limits) when it matches. In Admin, the same keys offer to leave.
+ * Not a security boundary: tier logic runs in the browser.
+ */
+async function promptAdminKey() {
+    if (isAdmin()) {
+        if (window.confirm('Leave Admin mode and return to the free plan?')) {
+            disableAdminMode();
+            renderTierUI();
+            showToast('Admin mode off. This browser is on the free plan.', 'info');
+        }
+        return;
+    }
+    const key = window.prompt('Enter the admin key to unlock every option:');
+    if (key == null) return;
+    if (await unlockAdmin(key)) {
+        renderTierUI();
+        showToast('Admin mode on: every feature unlocked, no copy limit.', 'success');
+    } else {
+        showToast('That admin key is not right.', 'error');
+    }
+}
+
+/** Unlock Admin from a ?admin=<secret> URL parameter, then remove it from the address. */
+async function _checkAdminKeyParam() {
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const k = params.get('admin');
+        if (!k) return;
+        params.delete('admin');
+        const q = params.toString();
+        window.history.replaceState({}, '', window.location.pathname + (q ? `?${q}` : '') + window.location.hash);
+        if (!isAdmin()) await unlockAdmin(k);
+    } catch (_e) { /* ignore */ }
 }
 
 // =============================================================
@@ -918,8 +1001,8 @@ window._puzzleApp = {
         if (f) handleDroppedFile(f, (parsed) => { applyStateToDOM(parsed); generateAll(); }, () => processImport(generateAll));
         inp.value = '';
     },
-    // PDF export
-    exportPDF,
+    // PDF export (reserves copies against the allowance first)
+    exportPDF: exportWithAllowance,
     // UI controls
     toggleDarkMode,
     toggleSidebar,
@@ -952,14 +1035,14 @@ window._puzzleApp = {
     aiSelectAll,
     aiSelectNone,
     aiImportSelected,
-    // License / upgrade
-    openLicenseModal,
-    closeLicenseModal,
-    activateLicenseKey,
-    deactivateLicense,
-    startCheckout,
+    // Plan, usage and account
+    openPlanDialog: _openPlanDialog,
+    closePlanDialog,
+    setPlanInterval,
     showUpgradePrompt,
-    _switchLicTab,
+    handleSignInEmail,
+    handleProviderSignIn,
+    handleSignOut,
 };
 
 // Also expose functions that are called directly without namespace
@@ -974,7 +1057,7 @@ Object.assign(window, {
     closeModal,
     processImport: () => processImport(generateAll),
     downloadConfig,
-    exportPDF,
+    exportPDF: exportWithAllowance,
     toggleDarkMode,
     toggleSidebar,
     switchTab,
@@ -1007,14 +1090,14 @@ Object.assign(window, {
     aiSelectAll,
     aiSelectNone,
     aiImportSelected,
-    // License / upgrade
-    openLicenseModal,
-    closeLicenseModal,
-    activateLicenseKey,
-    deactivateLicense,
-    startCheckout,
+    // Plan, usage and account
+    openPlanDialog: _openPlanDialog,
+    closePlanDialog,
+    setPlanInterval,
     showUpgradePrompt,
-    _switchLicTab,
+    handleSignInEmail,
+    handleProviderSignIn,
+    handleSignOut,
     // Called directly from HTML oninput/onchange attributes:
     debouncedGenerate,
     renderActivePage,
@@ -1028,6 +1111,27 @@ Object.assign(window, {
 window.addEventListener('load', async () => {
     const overlay = document.getElementById('loading-overlay');
     try {
+        pruneExpiredSession();
+        // Finish a sign-in from an email link or a Google / Microsoft redirect
+        // (?signin=… / ?signin_error=…).
+        const signin = await handleSignInReturn({
+            search:  window.location.search,
+            replace: () => window.history.replaceState({}, '', window.location.pathname + window.location.hash),
+        });
+        if (signin.status !== 'none') {
+            showToast(signin.message, signin.status === 'error' ? 'warning' : 'success');
+        }
+        // A Stripe Checkout return (?stripe_session=…) before anything is drawn,
+        // so the first render already shows the new plan.
+        if (await handleCheckoutReturn()) {
+            showToast('Subscription active. Welcome to Pro!', 'success');
+        } else {
+            // Re-check the stored session in the background, so a renewal or a
+            // cancellation (seen by the worker's webhooks) shows on this load.
+            refreshSession().then(() => renderTierUI()).catch(() => {});
+        }
+        await _checkAdminKeyParam();
+
         const saved = loadRawState();
         if (saved) applyStateToDOM(saved);
         // On a phone the sidebar would otherwise open over the whole preview.
@@ -1041,11 +1145,11 @@ window.addEventListener('load', async () => {
         }
 
         pushHistory();
-        // Initialise license (non-blocking — falls back to free tier if server is down).
-        // onChange fires when init completes (via _notify), so no separate .then() needed.
-        licenseManager.onChange(() => { _updateProBadge(); _updateBulkLimit(); });
-        licenseManager.init().catch(() => {});
-        _handleCheckoutReturn();
+        setPlanHandlers({ upgrade: _handleUpgradeClick, manageBilling: _handleManageBilling });
+        bindPlanDialog();
+        renderTierUI();
+        // The meter draws the copies the next export will use, from this field.
+        document.getElementById('bulkCount')?.addEventListener('input', drawUsage);
 
         await generateAll();
         updateGridStyles();
@@ -1070,6 +1174,9 @@ window.addEventListener('load', async () => {
     // Global keyboard shortcuts
     document.addEventListener('keydown', e => {
         if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') addWordRow();
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+            e.preventDefault(); promptAdminKey();
+        }
         if (e.key === 'Escape') {
             const modal = document.getElementById('modal-overlay');
             if (modal && modal.style.display === 'flex') closeModal();
