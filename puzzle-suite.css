@@ -3298,16 +3298,75 @@ table.mode-cw td.cell.empty {
     .pd-plan-action, .pd-plan-foot #pd-plan-note { grid-column: 1; padding-left: 0; }
 }
 
-/* Why the dialog opened, when an upgrade prompt opened it (a locked feature or
-   a full allowance). One rule on the left, like a note in a margin. */
-.pd-prompt {
+/* ---- Polish: what Pro adds, in the sidebar and the dialog (maths-suite #292) */
+.usage-dock-title { font-size: 0.85rem; font-weight: 800; }
+.usage-dock-count { font-weight: 600; color: var(--text-muted); }
+.usage-dock-offer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 2px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+}
+.usage-dock-offer[hidden] { display: none; }
+.usage-dock-offer-text {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--text-main);
+}
+.usage-dock-cta {
+    flex: none;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--primary);
+    background: transparent;
+    color: var(--primary);
+    font: 700 0.78rem/1 var(--font-ui);
+    cursor: pointer;
+}
+.usage-dock-cta:hover { background: var(--hover-bg); }
+.usage-dock-cta:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+/* When the copies have run out, getting more is the next step: solid. */
+.usage-dock-cta--strong {
+    background: var(--primary-fill);
+    border-color: var(--primary-fill);
+    color: #fff;
+}
+.usage-dock-cta--strong:hover { background: var(--primary-fill-hover); border-color: var(--primary-fill-hover); }
+
+/* Why the dialog opened: an export the allowance refused (red rule), or a Pro
+   feature that was asked for (teal rule, --info). */
+.pd-notice {
     margin: 10px 0 0;
     padding: 8px 12px;
-    border-left: 3px solid var(--primary);
-    background: var(--hover-bg);
-    color: var(--text-main);
+    border-left: 3px solid var(--danger);
+    background: var(--input-bg);
     font-size: 0.85rem;
-    line-height: 1.4;
+    line-height: 1.45;
+    color: var(--text-main);
 }
+.pd-notice--info { border-left-color: var(--primary); }
+.pd-notice[hidden] { display: none; }
+
+.pd-row-desc {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+.pd-plan-table td { vertical-align: top; }
+.pd-mark { width: 1.1em; margin-right: 6px; }
+.pd-mark--yes { color: var(--primary); }
+.pd-mark--no { color: var(--text-muted); }
+.pd-mark-text { font-size: 0.8rem; }
+.pd-row-paid .pd-col-free .pd-mark-text { color: var(--text-muted); }
+/* The feature the teacher just asked for while it was locked */
+.pd-plan-table tr.is-asked > * { background: var(--primary-light); }
+.pd-plan-table tr.is-asked th { box-shadow: inset 3px 0 0 var(--primary); }
 
 } /* end @layer components (plan and usage) */

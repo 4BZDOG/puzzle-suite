@@ -116,3 +116,11 @@ test('plan table labels are in sentence case', async () => {
     assert.equal(sentenceCase('More copies per export'), 'More copies per export');
     assert.equal(sentenceCase('Import CSV'), 'Import CSV');
 });
+
+test('the Free offer names what Pro adds, from the config', async () => {
+    const { proOfferText, proFeatures } = await import('../ui/planDashboard.js');
+    const keys = proFeatures().map(f => f.key);
+    assert.deepEqual(keys.sort(), ['bulk_export', 'large_word_list', 'premium_fonts']);
+    assert.equal(proOfferText(),
+        `Pro gives you ${COPY_ALLOWANCE[TIER.PRO].month} copies a month, 25 copies in one export, 50 words in a puzzle set and the Classic and Playful fonts.`);
+});

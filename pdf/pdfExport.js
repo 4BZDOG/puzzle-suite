@@ -87,7 +87,7 @@ export async function exportPDF({ copies } = {}) {
         const msg = `${lockedFeatures.join(' and ')} ${lockedFeatures.length > 1 ? 'are' : 'is a'} Pro feature${lockedFeatures.length > 1 ? 's' : ''}. Choose another font, or upgrade to include ${lockedFeatures.length > 1 ? 'them' : 'it'} in your PDF.`;
         isExporting = false;
         if (exportBtn) exportBtn.disabled = false;
-        if (typeof window !== 'undefined' && window.showUpgradePrompt) window.showUpgradePrompt(msg);
+        if (typeof window !== 'undefined' && window.showUpgradePrompt) window.showUpgradePrompt(msg, FEATURE.PREMIUM_FONTS);
         else showToast(msg, 'warning');
         return false;
     }
