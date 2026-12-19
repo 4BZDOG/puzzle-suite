@@ -70,6 +70,13 @@ export async function initiateCheckout(tier = TIER.PRO, interval = 'monthly') {
         }),
     });
 
+    // Already paying: a second checkout would charge twice, so the worker
+    // refuses it. Switching monthly/yearly happens in the billing portal.
+    if (resp.status === 409) {
+        await openCustomerPortal();
+        return;
+    }
+
     if (!resp.ok) {
         const err = await resp.text().catch(() => resp.statusText);
         throw new Error(`Checkout request failed (${resp.status}): ${err}`);
@@ -77,6 +84,31 @@ export async function initiateCheckout(tier = TIER.PRO, interval = 'monthly') {
 
     const { url } = await resp.json();
     window.location.href = url;
+}
+
+// Verify can briefly answer 402 or fail while Stripe finishes the payment, so
+// it is tried a few times. Waits are injectable for tests.
+const VERIFY_WAITS_MS = [0, 1500, 3000];
+
+export async function _verifyCheckout(sessionId, waits = VERIFY_WAITS_MS) {
+    for (const wait of waits) {
+        if (wait) await new Promise(r => setTimeout(r, wait));
+        try {
+            const resp = await fetch(`${STRIPE_CONFIG.workerUrl}/api/verify`, {
+                method:  'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body:    JSON.stringify({ sessionId }),
+            });
+            if (resp.ok) return resp.json();
+            // 400 is a malformed or unknown session, 403 a checkout for another
+            // app on the shared Stripe account: retrying won't help either.
+            if (resp.status === 400 || resp.status === 403) return null;
+            console.warn('[Stripe] Session verification returned', resp.status);
+        } catch (e) {
+            console.warn('[Stripe] Session verification failed:', e);
+        }
+    }
+    return null;
 }
 
 /**
@@ -98,19 +130,8 @@ export async function handleCheckoutReturn() {
     window.history.replaceState({}, '', window.location.pathname + window.location.hash);
 
     try {
-        const resp = await fetch(`${STRIPE_CONFIG.workerUrl}/api/verify`, {
-            method:  'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body:    JSON.stringify({ sessionId }),
-        });
-
-        if (!resp.ok) {
-            console.warn('[Stripe] Session verification returned', resp.status);
-            return false;
-        }
-
-        const data = await resp.json();
-        if (data.tier && data.token) {
+        const data = await _verifyCheckout(sessionId);
+        if (data?.tier && data.token) {
             setSession({
                 tier:      data.tier,
                 userId:    data.userId   ?? null,
