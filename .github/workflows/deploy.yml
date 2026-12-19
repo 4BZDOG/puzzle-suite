@@ -126,6 +126,12 @@ jobs:
         run: |
           mkdir dist
           cp puzzle-suite.html index.html puzzle-suite.css bundle.js .nojekyll dist/
+          # Search and sharing files served from the site root: icons, share
+          # image, web app manifest, sitemap and the guide pages (static/).
+          cp -R static/. dist/
+          for f in favicon.svg og-image.png site.webmanifest sitemap.xml vocabulary-puzzle-worksheets.html; do
+            test -f "dist/$f" || { echo "missing dist/$f"; exit 1; }
+          done
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

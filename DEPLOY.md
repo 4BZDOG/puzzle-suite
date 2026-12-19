@@ -95,6 +95,27 @@ Add DNS records above, then in **GitHub → Settings → Pages → Custom domain
 
 ---
 
+## Search and sharing
+
+- `static/` holds files served from the site root as they are: the icons, the
+  1200 × 630 share card (`og-image.png`), the web app manifest, `sitemap.xml`,
+  the four guide pages (`vocabulary-puzzle-worksheets.html`,
+  `word-search-maker.html`, `crossword-maker.html`, `word-scramble-maker.html`)
+  and their stylesheet `guide.css`. The deploy workflow copies it all into
+  `dist/`. To see them locally, serve `static/` beside the app or open the
+  deployed site.
+- Every absolute address (canonical links, share tags, structured data,
+  sitemap) uses `https://4bzdog.github.io/puzzle-suite/`. If the site moves to
+  its own domain, replace that base everywhere at once; `tests/seo.test.mjs`
+  fails if they disagree.
+- Redraw the icons and share card with `python3 tools/seo-images.py` (needs
+  Pillow), then commit the PNGs.
+- Crawlers only read `robots.txt` at a host's root, so for the GitHub Pages
+  address it lives in the `4bzdog.github.io` site, not here. Point it (or
+  Google Search Console) at `https://4bzdog.github.io/puzzle-suite/sitemap.xml`.
+
+---
+
 ## Part 2 — Payment Server
 
 The payment server lives in `server/` and must be deployed separately to a Node.js host. It is stateful (SQLite database) so static/serverless hosts won't work.
