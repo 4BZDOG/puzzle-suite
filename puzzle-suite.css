@@ -2810,36 +2810,8 @@ table.mode-cw td.cell.empty {
 
 } /* end @layer components (AI) */
 
-/* ─── License / Upgrade UI ────────────────────────────────────────────────── */
+/* ─── Bulk limit hint and sidebar helper text ─────────────────────────────── */
 @layer components {
-
-/* Upgrade pill in the brand band (DESIGN.md §3): 24 px, accent fill, white text.
-   The active (paid) state keeps a green treatment. */
-.pro-badge-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    width: auto;
-    height: 24px;
-    padding: 0 10px;
-    border-radius: 999px;
-    border: none;
-    background: var(--primary-fill);
-    color: #fff;
-    font-family: inherit;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: background 0.2s;
-}
-.pro-badge-btn:hover { background: var(--primary-fill-hover); color: #fff; }
-.pro-badge-btn.pro-badge--active { background: #d1fae5; color: #065f46; }
-.pro-badge-btn.pro-badge--active:hover { background: #a7f3d0; color: #065f46; }
 
 /* Bulk limit hint */
 .bulk-limit-hint {
@@ -2859,220 +2831,9 @@ table.mode-cw td.cell.empty {
     margin: 0;
 }
 
-/* License modal overlay */
-#license-modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.55);
-    z-index: 1200;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-}
-#license-modal-overlay[style*="flex"] { display: flex !important; }
-
-/* License modal container */
-.lic-modal {
-    background: var(--bg-panel, #fff);
-    border-radius: 14px;
-    width: 560px;
-    max-width: 100%;
-    max-height: 92vh;
-    overflow-y: auto;
-    box-shadow: 0 8px 40px rgba(0,0,0,.25);
-    padding: 0;
-}
-
-.lic-modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 20px 24px 0;
-    margin-bottom: 14px;
-}
-.lic-modal-header .modal-title { font-size: 1.1rem; font-weight: 700; }
-
-.lic-status-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 24px 12px;
-    border-bottom: 1px solid var(--border, #e2e8f0);
-    gap: 12px;
-}
-.lic-tier {
-    display: inline-block;
-    padding: 3px 12px;
-    border-radius: 12px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-.lic-tier--free   { background: #f1f5f9; color: #475569; }
-.lic-tier--pro    { background: #e6f2f1; color: #095757; }
-.lic-email { color: var(--text-muted, #64748b); font-size: 0.8rem; font-weight: 400; margin-left: 8px; }
-
-/* Tabs */
-.lic-tabs {
-    display: flex;
-    gap: 0;
-    padding: 14px 24px 0;
-    border-bottom: 2px solid var(--border, #e2e8f0);
-}
-.lic-tab {
-    padding: 8px 16px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    background: none;
-    border: none;
-    border-bottom: 2px solid transparent;
-    cursor: pointer;
-    color: var(--text-muted, #64748b);
-    margin-bottom: -2px;
-    transition: all 0.15s;
-}
-.lic-tab.active { color: var(--primary, #0d6e6e); border-bottom-color: var(--primary, #0d6e6e); }
-.lic-tab:hover { color: var(--primary, #0d6e6e); }
-
-/* Panels */
-.lic-panel { display: none; padding: 20px 24px; }
-.lic-panel.active { display: block; }
-
-/* Upgrade prompt message */
-.lic-upgrade-prompt {
-    margin: 0 24px 14px;
-    padding: 10px 14px;
-    background: #fff7ed;
-    border: 1px solid #fed7aa;
-    border-radius: 8px;
-    font-size: 0.83rem;
-    color: #92400e;
-}
-
-/* PDF page usage meter */
-.lic-usage {
-    margin: 0 24px 14px;
-    padding: 10px 14px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-}
-.lic-usage-label { font-size: 0.8rem; color: #475569; margin-bottom: 6px; }
-.lic-usage-bar {
-    height: 7px;
-    background: #e2e8f0;
-    border-radius: 4px;
-    overflow: hidden;
-}
-.lic-usage-fill {
-    height: 100%;
-    background: #095757;
-    border-radius: 4px;
-    transition: width 0.3s ease;
-}
-.lic-usage-fill--warn { background: #ea580c; }
-[data-theme="dark"] .lic-usage { background: var(--bg-panel); border-color: var(--border); }
-[data-theme="dark"] .lic-usage-label { color: #cbd5e1; }
-[data-theme="dark"] .lic-usage-bar { background: #334155; }
-
-/* Plan cards grid */
-.lic-plans {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 12px;
-    margin-top: 4px;
-}
-.lic-plans-loading { color: var(--text-muted, #64748b); font-size: 0.85rem; padding: 12px 0; }
-
-.lic-plan-card {
-    border: 2px solid var(--border, #e2e8f0);
-    border-radius: 10px;
-    padding: 16px;
-    position: relative;
-    transition: border-color 0.2s, box-shadow 0.2s;
-}
-.lic-plan-card:hover { border-color: var(--primary, #0d6e6e); box-shadow: 0 2px 12px rgba(13, 110, 110,.12); }
-.lic-plan-card--popular { border-color: var(--primary, #0d6e6e); }
-
-.lic-popular-badge {
-    position: absolute;
-    top: -10px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: var(--primary-fill);
-    color: #fff;
-    font-size: 0.68rem;
-    font-weight: 700;
-    padding: 2px 10px;
-    border-radius: 10px;
-    white-space: nowrap;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
-.lic-plan-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
-.lic-plan-price { font-size: 1.25rem; font-weight: 800; color: var(--primary, #0d6e6e); }
-.lic-plan-note { font-size: 0.72rem; color: var(--text-muted, #64748b); margin-bottom: 10px; }
-
-.lic-plan-features {
-    list-style: none;
-    padding: 0;
-    margin: 10px 0 14px;
-    font-size: 0.78rem;
-    color: var(--text-muted, #64748b);
-}
-.lic-plan-features li { padding: 2px 0; }
-.lic-plan-features li::before { content: "✓ "; color: #16a34a; font-weight: 700; }
-
-.lic-buy-btn {
-    width: 100%;
-    justify-content: center;
-    font-size: 0.83rem;
-}
-
-.lic-fine-print {
-    font-size: 0.72rem;
-    color: var(--text-muted, #64748b);
-    margin-top: 14px;
-    line-height: 1.5;
-}
-
-/* Activate panel status */
-.lic-activate-status {
-    padding: 8px 12px;
-    border-radius: 6px;
-    font-size: 0.83rem;
-    margin-top: 8px;
-}
-.lic-activate-status.error   { background: #fef2f2; color: #b91c1c; }
-.lic-activate-status.success { background: #f0fdf4; color: #15803d; }
-
-.lic-success-banner {
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    border-radius: 8px;
-    padding: 12px 14px;
-    font-size: 0.85rem;
-    color: #15803d;
-    margin-bottom: 16px;
-}
-.lic-success-banner i { margin-right: 6px; }
-
-/* Dark mode adjustments */
-[data-theme="dark"] .lic-modal { background: var(--bg-panel, #1e2030); }
-[data-theme="dark"] .lic-tier--free  { background: var(--bg-panel); color: var(--text-muted); }
-[data-theme="dark"] .lic-tier--pro   { background: #0f2a29; color: #8ad8d0; }
-[data-theme="dark"] .lic-plan-card   { border-color: #334155; }
-[data-theme="dark"] .lic-plan-card:hover { border-color: var(--primary, #0d6e6e); }
-[data-theme="dark"] .lic-upgrade-prompt { background: #431407; border-color: #92400e; color: #fed7aa; }
-[data-theme="dark"] .lic-success-banner { background: #052e16; border-color: #166534; color: #86efac; }
-[data-theme="dark"] .lic-activate-status.error   { background: #450a0a; color: #fca5a5; }
-[data-theme="dark"] .lic-activate-status.success { background: #052e16; color: #86efac; }
 [data-theme="dark"] .bulk-limit-hint { color: var(--text-muted, var(--text-muted)); }
 
-} /* end @layer components (license) */
+} /* end @layer components (bulk hint) */
 
 /* ─── UX polish (header, sidebar toggle, preview zoom, small screens) ─────── */
 @layer components {
@@ -3185,3 +2946,368 @@ table.mode-cw td.cell.empty {
 .packaging-toggles .toggle-row { padding: 6px 0; min-height: 36px; align-items: center; }
 .export-card .field-hint { margin-bottom: 8px; }
 }
+
+/* =============================================================
+   Plan and usage — plan pill, usage meter, Plan and usage dialog
+   (ui/planDashboard.js). Product components on the shared shell:
+   flat, one ink-teal accent, rules not shadows (DESIGN.md §0).
+   ============================================================= */
+@layer components {
+
+/* ---- Plan pill (brand band, first action; DESIGN.md §3 optional pill) ---- */
+.brand-actions .plan-pill {
+    width: auto;
+    height: 24px;
+    padding: 0 10px;
+    margin-right: 4px;
+    align-self: center;
+    border-radius: 999px;
+    font: 700 0.7rem/1 var(--font-ui);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    /* Free: outlined in ink teal */
+    background: transparent;
+    color: var(--primary);
+    border: 1px solid var(--primary);
+}
+.brand-actions .plan-pill:hover {
+    background: var(--hover-bg);
+    color: var(--primary);
+    border-color: var(--primary);
+}
+/* Pro and Admin: solid. White sits on --primary-fill, never on --primary. */
+.brand-actions .plan-pill[data-plan="pro"],
+.brand-actions .plan-pill[data-plan="admin"] {
+    background: var(--primary-fill);
+    border-color: var(--primary-fill);
+    color: #fff;
+}
+.brand-actions .plan-pill[data-plan="pro"]:hover,
+.brand-actions .plan-pill[data-plan="admin"]:hover {
+    background: var(--primary-fill-hover);
+    border-color: var(--primary-fill-hover);
+    color: #fff;
+}
+
+/* ---- Meter: copies as cells (small allowances) or one bar ---------------- */
+/* Used copies are solid ink teal; the copies the next export will use are
+   hatched, like a proof mark for "about to print"; the rest is the empty tray. */
+.meter {
+    --meter-used: var(--primary-fill);
+    --meter-pending: var(--primary);
+    --meter-track: var(--input-bg);
+    position: relative;
+    display: flex;
+    height: 10px;
+    border: 1px solid var(--border-control);
+    border-radius: 3px;
+    background: var(--meter-track);
+    overflow: hidden;
+}
+[data-theme="dark"] .meter { --meter-used: var(--primary); }
+.meter--over { --meter-pending: var(--danger); }
+[data-theme="dark"] .meter--over { --meter-pending: #f97066; }
+
+.meter-fill { height: 100%; flex: none; transition: width .25s ease; }
+.meter-fill--used { background: var(--meter-used); }
+.meter-fill--pending,
+.meter-cell--pending {
+    background: repeating-linear-gradient(-45deg,
+        var(--meter-pending) 0 2.5px, transparent 2.5px 5px);
+}
+
+/* Cells: one per copy, a 2 px gap between, so a teacher can count them. */
+.meter--cells {
+    gap: 2px;
+    padding: 2px;
+    height: 14px;
+    background: var(--bg-panel);
+}
+.meter-cell {
+    flex: 1;
+    border-radius: 1px;
+    background: var(--meter-track);
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+.meter-cell--used { background: var(--meter-used); box-shadow: none; }
+.meter-cell--pending { box-shadow: inset 0 0 0 1px var(--meter-pending); }
+
+@media (prefers-reduced-motion: reduce) {
+    .meter-fill { transition: none; }
+}
+
+/* ---- Usage dock: sits on the sidebar footer, above Export PDF ----------- */
+.usage-dock {
+    padding: 10px 16px 10px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-panel);
+    display: grid;
+    gap: 6px;
+}
+.usage-dock[hidden] { display: none; }
+.usage-dock-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+.usage-dock-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+.usage-dock-count {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-main);
+    font-variant-numeric: tabular-nums;
+}
+.usage-dock-foot {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+.usage-dock-note {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+}
+.usage-dock-note[data-tone="over"] { color: var(--danger); font-weight: 600; }
+[data-theme="dark"] .usage-dock-note[data-tone="over"] { color: #fda29b; }
+.usage-dock-link {
+    flex: none;
+    background: none;
+    border: none;
+    padding: 0;
+    font: 600 0.75rem/1.4 var(--font-ui);
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+.usage-dock-link:hover { color: var(--primary-hover); }
+.usage-dock-link:focus-visible,
+.pd-close:focus-visible,
+.pd-interval input:focus-visible + span {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* ---- Plan and usage dialog ---------------------------------------------- */
+.plan-dialog {
+    width: min(680px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    box-shadow: var(--shadow-paper);
+}
+.plan-dialog::backdrop { background: rgba(20, 32, 30, .45); }
+.plan-dialog[open] { display: flex; flex-direction: column; }
+
+.pd-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px 14px;
+    border-bottom: 2px solid var(--brand-rule);   /* the print rule, as on the brand band */
+}
+.pd-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-main);
+}
+.pd-lead {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+.pd-close {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 1rem;
+}
+.pd-close:hover { background: var(--hover-bg); color: var(--text-main); }
+
+.pd-body {
+    overflow-y: auto;
+    padding: 4px 20px 20px;
+}
+.pd-section + .pd-section { margin-top: 6px; }
+.pd-section .section-label { margin-top: 18px; }
+
+.pd-windows {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 24px;
+}
+.pd-window-heading {
+    margin: 0 0 2px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+.pd-figure {
+    margin: 0 0 8px;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--text-main);
+}
+/* The month's count is the one large number in the dialog. */
+.pd-figure-num {
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+.pd-window:not(.pd-window--month) .pd-figure-num { font-size: 1.5rem; }
+.pd-figure-of { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+.pd-window-note,
+.pd-note {
+    margin: 8px 0 0;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+.pd-note:empty { display: none; }
+
+.pd-plans-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.pd-plans-head .section-label { flex: 1; }
+.pd-interval {
+    display: inline-flex;
+    margin-top: 10px;
+    padding: 3px;
+    gap: 3px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background: var(--input-bg);
+}
+.pd-interval label { position: relative; cursor: pointer; }
+.pd-interval input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.pd-interval span {
+    display: block;
+    padding: 5px 12px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+.pd-interval input:checked + span {
+    background: var(--bg-panel);
+    border-color: var(--border);
+    color: var(--primary);
+}
+
+.pd-plan-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+.pd-plan-table th,
+.pd-plan-table td {
+    padding: 7px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+.pd-plan-table thead th {
+    vertical-align: bottom;
+    border-bottom: 1px solid var(--border-control);
+    border-top: 2px solid transparent;
+}
+/* The current plan's column carries the print rule along its top. */
+.pd-plan-table thead th.is-current { border-top-color: var(--brand-rule); }
+.pd-plan-name { display: block; font-size: 1rem; font-weight: 800; color: var(--text-main); }
+.pd-plan-cap { display: block; font-size: 0.75rem; font-weight: 600; color: var(--primary); min-height: 1.1em; }
+.pd-plan-table tbody th { font-weight: 600; color: var(--text-main); width: 46%; }
+.pd-plan-table td { color: var(--text-main); width: 27%; }
+.pd-plan-table .pd-row-price td { font-weight: 700; }
+.pd-plan-table .pd-row-paid .pd-col-free { color: var(--text-muted); }
+
+.pd-plan-foot {
+    display: grid;
+    grid-template-columns: 46% 1fr;
+    column-gap: 0;
+    align-items: start;
+    margin-top: 12px;
+}
+.pd-plan-foot #pd-saving { grid-column: 1 / -1; margin-top: 0; }
+.pd-plan-action { grid-column: 2; display: flex; padding-left: 10px; }
+.pd-plan-foot #pd-plan-note { grid-column: 2; padding-left: 10px; }
+.pd-action.btn-main { flex: 1; min-height: 44px; font-weight: 700; }
+.pd-action.btn-sec { margin-top: 0; }
+
+/* Account */
+.pd-account .account-label {
+    display: block;
+    margin: 10px 0 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+.pd-account .account-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+.pd-account .account-label + .account-row { margin-top: 0; }
+.pd-account .account-row .btn-sec { margin-top: 0; }
+.pd-account .account-input {
+    flex: 1 1 200px;
+    min-width: 0;
+    padding: 7px 10px;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-control);
+    background: var(--input-bg);
+    color: var(--text-main);
+    font: inherit;
+    font-size: 0.9rem;
+}
+.pd-account .account-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+.pd-account .account-status[data-state="error"] { color: var(--danger); font-weight: 600; }
+.pd-account[hidden] { display: none; }
+
+@media (max-width: 560px) {
+    .pd-windows { grid-template-columns: 1fr; gap: 16px; }
+    .pd-plan-foot { grid-template-columns: 1fr; }
+    .pd-plan-action, .pd-plan-foot #pd-plan-note { grid-column: 1; padding-left: 0; }
+}
+
+/* Why the dialog opened, when an upgrade prompt opened it (a locked feature or
+   a full allowance). One rule on the left, like a note in a margin. */
+.pd-prompt {
+    margin: 10px 0 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--primary);
+    background: var(--hover-bg);
+    color: var(--text-main);
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+} /* end @layer components (plan and usage) */

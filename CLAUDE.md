@@ -23,7 +23,10 @@ past 80%, no two text runs overlapping on a baseline, no Times fallback, key
 numbers present, scaffolding toggles honoured. Run it after touching anything
 in `pdf/`.
 
-### Payment server (optional — required for license features)
+### Payment server (legacy — superseded by `stripe-worker/`)
+The Express licence-key server below is no longer used by the app (December 2026:
+the app now uses the Cloudflare Worker in `stripe-worker/`, see Payments below).
+It is kept for reference until David decides to remove it.
 ```bash
 cd server
 cp .env.example .env           # fill in Stripe keys, SMTP, ADMIN_SECRET
@@ -92,26 +95,6 @@ All functions exposed both as `window.fnName` (for HTML `onclick`/`oninput`) and
 
 License functions on window: `openLicenseModal`, `closeLicenseModal`, `activateLicenseKey`, `deactivateLicense`, `startCheckout`, `showUpgradePrompt`, `_switchLicTab`.
 
-### License Management (`license/licenseManager.js`)
-Frontend singleton managing tier state. Key points:
-
-- `licenseManager.init()` — call at startup; validates stored key against server (or 24-hour cache); always resolves (falls back to free on error)
-- `licenseManager.onChange(fn)` — register a callback that fires whenever tier changes; also fires immediately if `_ready` is true at registration time
-- `licenseManager.getLimit('words')` / `getLimit('bulkSets')` — returns numeric limit for current tier
-- `licenseManager.activateKey(rawKey)` — validates with server (force refresh), stores on success
-- `licenseManager.startCheckout(planId, email)` — creates Stripe session via server, redirects browser
-
-**Init sequencing in `main.js`**:
-```js
-licenseManager.onChange(() => { _updateProBadge(); _updateBulkLimit(); });
-licenseManager.init().catch(() => {});  // non-blocking; onChange fires when done
-```
-The `onChange` listener is registered *before* `init()` is called. When `init()` resolves, it calls `_notify()` which triggers all registered listeners. Do NOT add a `.then()` block that repeats the same calls — that would double-fire the updates.
-
-**`_cachedPlans`**: plans fetched from `/api/checkout/plans` are cached in a module-level variable after the first successful fetch. `_loadPlansUI()` checks this before hitting the network.
-
-**Server URL**: defaults to `http://localhost:3001`. Override by setting `window.PUZZLE_SUITE_SERVER_URL` before `bundle.js` loads.
-
 ### Payments (`payments/` + `stripe-worker/`) — ported from maths-suite
 The billing layer from maths-suite: a Cloudflare Worker is the only server
 (no Express, no licence keys), and the browser caches a session. Read
@@ -137,6 +120,17 @@ The billing layer from maths-suite: a Cloudflare Worker is the only server
   (`isOwnSubscription`). Keep that guard if you copy the worker back.
 - Tests: `npm test` runs every `tests/*.test.mjs` (node:test), including the
   worker with a mock KV.
+- **In the app** (`main.js`, "Plan, usage and billing"): the plan pill in the
+  brand band, the usage meter above Export PDF and the Plan and usage
+  `<dialog>` come from `ui/planDashboard.js`. `exportPDF` on `window` is
+  `exportWithAllowance()`: it reserves the copies, calls `pdf/pdfExport.js`
+  `exportPDF({ copies })` (which returns whether a PDF was saved), and releases
+  the copies when it was not. With no worker URL the export is counted in this
+  browser only (`payments/usage.js`), shown on the meter and never enforced.
+- `showUpgradePrompt(msg)` opens the dialog with a line saying why. Locked
+  `<option>`s carry `data-feature` and get " (Pro)" appended by `renderTierUI()`.
+- `tools/ui-shots.mjs` saves screenshots of the meter and dialog in CI
+  (artifact `ui-screenshots`; `--log` prints them in the job log too).
 
 ### PDF Export (`pdf/pdfExport.js`)
 1. Creates jsPDF doc with paper size from `cfg.paperSize`
@@ -381,7 +375,10 @@ BYOK (bring your own key). API keys stored in `puzzleSuiteAIKeys` localStorage k
 
 ---
 
-## Server Architecture (`server/`)
+## Server Architecture (`server/`) — LEGACY, not used by the app
+
+> Superseded in December 2026 by `stripe-worker/` (see Payments above). The
+> notes below describe the old Express server and are kept for reference only.
 
 The payment server is a separate Node.js + Express process. It is **optional** — the puzzle app works fully without it (all features just run on the Free tier).
 
@@ -497,12 +494,11 @@ Price IDs are read from env vars at module load (`PLAN_PRICE_IDS` is a plain con
 - **Word charset is A-Z only**: `updateWord` strips non-A-Z, `processImport` strips non-A-Z, `applyStateToDOM` sanitizes JSON imports to A-Z. All three paths must stay consistent.
 - **JSON import sanitization**: `applyStateToDOM` validates and sanitizes `s.words` — filters non-objects, strips non-A-Z from terms, coerces types. This prevents stored XSS via crafted config files.
 
-### License / payment
-- **Double-calling badge/bulk updates**: `licenseManager._notify()` fires `onChange` callbacks. Don't also manually call `_updateProBadge`/`_updateBulkLimit` in the same flow — that causes two redundant DOM updates. Let `onChange` handle them; only call `_refreshLicenseModal()` manually when you need the modal content refreshed.
-- **XSS from server data**: all plan fields (label, price, priceNote, features, id) and user info (email) from server responses must be passed through `escapeHTML()` before injection into `innerHTML`. Use `textContent` for text-only nodes, or `_renderPlans()` which escapes everything. The admin dashboard (`server/admin.html`) uses its own `esc()` function for the same purpose.
-- **`_cachedPlans` not invalidated**: plan data is cached for the session. If you change plan definitions on the server, users need a page reload to see them. This is acceptable for static plan configurations.
-- **Webhook raw body**: if you add new Express middleware before the webhook route, ensure it doesn't consume or transform the raw body.
-- **Webhook errors return 500**: handler errors in `routes/webhook.js` return HTTP 500 so Stripe retries. Never swallow errors with 200 — a customer who pays must always get their license key.
+### Payments
+- **Never trust the tier on the server.** The worker re-derives it from KV for the user in the JWT; the browser's tier only drives the UI.
+- **A broken worker must never stop an export.** Only an explicit 429 from `/api/copies/reserve` refuses one (`reserveOutcome`); keep that rule if you touch `exportWithAllowance()`.
+- **Text from the worker goes in with `textContent`.** `ui/planDashboard.js` never builds HTML from network data.
+- **Session key collision**: never set `SESSION_KEY` back to `puzzleSuiteSession_v1` (Maths Suite's key on the same origin).
 
 ### Server
 - **`.env` must exist**: server fails to start usefully without env vars. Copy `.env.example` and fill in values. The server starts but logs warnings for missing vars.
@@ -532,12 +528,12 @@ Three settings control how much help a worksheet gives; all three flow through
 6. Call in init sequence in `main.js` (after `applyStateToDOM`)
 7. If affects PDF, pass via `cfg` (which is `state.settings`) or add to `buildCtx()` return
 
-## Adding a New License-Gated Feature
-1. Define the limit/flag in **`server/tiers.js`** (the source of truth) and mirror it in the `TIERS` object in `license/licenseManager.js` (offline fallback). `email.js`, `routes/license.js`, `routes/usage.js`, `routes/checkout.js` already read `tiers.js` automatically.
-2. For a numeric cap: call `licenseManager.getLimit('yourLimit')`. For a boolean feature: call `licenseManager.hasFeature('yourFeature')`. Both prefer the server-supplied value (`info.limits` / `info.features`) and fall back to the local mirror.
-3. Call `showUpgradePrompt(message)` for free-tier users hitting the wall; `showToast(message, 'warning')` for pro users at their (higher) cap
-4. If it affects a DOM control (like `bulkCount`), update `_updateBulkLimit()` or write an equivalent function and register it in the `onChange` callback
-5. To meter usage of a metered resource, record it via the usage endpoint pattern (`POST /api/usage/*`) keyed by `licenseManager.getClientId()` / stored key.
+## Adding a New Paid Feature
+1. Add a key to `FEATURE`, its tier to `FEATURE_MIN_TIER` and a label to `FEATURE_META` in `payments/config.js` (tests fail if any is missing). A numeric limit goes in `EXPORT_LIMITS`, read through a helper in `payments/access.js` like `getWordLimit()`.
+2. Check it with `hasFeature(FEATURE.X)` (or the limit helper). For an `<option>`, add `data-feature="x"` and `renderTierUI()` marks it "(Pro)" while locked.
+3. Call `showUpgradePrompt(message)` for a Free user hitting the wall; `showToast(message, 'warning')` for a Pro user at their (higher) cap.
+4. The plan table in the dialog lists every paid feature from the config automatically.
+5. A change to `COPY_ALLOWANCE` needs the worker redeployed, since the worker enforces it.
 
 ---
 

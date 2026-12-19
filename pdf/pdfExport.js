@@ -4,7 +4,7 @@
 // =============================================================
 import { state, syncSettingsFromDOM } from '../core/state.js';
 import { showToast } from '../ui/toast.js';
-import { licenseManager } from '../license/licenseManager.js';
+import { hasFeature, FEATURE } from '../payments/access.js';
 import { createPuzzleData } from '../core/puzzleDataBuilder.js';
 import { loadJSPDF, loadFontForPDF, FONT_SELECT_MAP } from './pdfFonts.js';
 import { buildCtx, drawHeader, drawFooter, drawBlankFiller, drawSeparatorPage } from './pdfHelpers.js';
@@ -32,24 +32,20 @@ function _setSeed(setIndex, attempt) {
     return (Math.imul(setIndex * 64 + attempt + 1, 2654435761) ^ Date.now()) >>> 0;
 }
 
-// Premium font select values (gated behind the premiumFonts feature flag)
+// Premium font select values (Pro: FEATURE.PREMIUM_FONTS in payments/config.js)
 const PREMIUM_FONT_VALUES = ["'Lora', serif", "'Comic Neue', cursive"];
 
 /**
- * Pages produced per set, given the selected page types and config.
- * A crossword with "clues on separate page" produces 2 pages; everything
- * else is 1 page each. This is the unit we meter for PDF monetisation.
+ * Build and save the PDF.
+ * @param {{copies?: number}} [opts]  copies: how many unique sets to export. main.js
+ *        passes the number it reserved against the copy allowance, so the PDF and
+ *        the reservation always agree; without it the Unique copies field is read.
+ * @returns {Promise<boolean>} true when a PDF was saved. main.js gives the reserved
+ *        copies back when this is false.
  */
-function pagesPerSet(selectedPages, cfg = {}) {
-  // A separator is one whole sheet when printing double-sided (front + blank
-  // back), a single page otherwise.
-  const sep = cfg.setSeparator ? (cfg.duplexSafe !== false ? 2 : 1) : 0;
-  return selectedPages.length + sep;
-}
-
-export async function exportPDF() {
-    if (isExporting) return;
-    if (state.words.length === 0) { showToast('Please add words first.', 'error'); return; }
+export async function exportPDF({ copies } = {}) {
+    if (isExporting) return false;
+    if (state.words.length === 0) { showToast('Please add words first.', 'error'); return false; }
 
     syncSettingsFromDOM();  // flush any unsaved DOM changes into state.settings before reading cfg
     isExporting = true;
@@ -66,7 +62,7 @@ export async function exportPDF() {
         showToast('Select at least one page.', 'error');
         isExporting = false;
         if (exportBtn) exportBtn.disabled = false;
-        return;
+        return false;
     }
 
     const L = document.getElementById('loading-overlay');
@@ -75,41 +71,29 @@ export async function exportPDF() {
 
     const title = cfg.title || 'Puzzle';
     const sub = cfg.sub || '';
-    const count = (() => { const el = document.getElementById('bulkCount'); return el ? parseInt(el.value, 10) : 1; })();
+    const count = Number.isInteger(copies) && copies > 0
+        ? copies
+        : (() => { const el = document.getElementById('bulkCount'); return el ? parseInt(el.value, 10) : 1; })();
     const filename = ((() => { const el = document.getElementById('exportFilename'); return el ? el.value.trim() : ''; })()
         .replace(/[^a-z0-9-_]/gi, '_') || 'MyPuzzle');
     const scrShowHint = cfg.scrShowHint;
 
     // --- Feature gating: block locked features for the current tier ---
     const lockedFeatures = [];
-    if (PREMIUM_FONT_VALUES.includes(cfg.font) && !licenseManager.hasFeature('premiumFonts')) {
+    if (PREMIUM_FONT_VALUES.includes(cfg.font) && !hasFeature(FEATURE.PREMIUM_FONTS)) {
         lockedFeatures.push('Premium fonts (Classic & Playful)');
     }
     if (lockedFeatures.length) {
-        const msg = `${lockedFeatures.join(' and ')} ${lockedFeatures.length > 1 ? 'are' : 'is a'} Pro feature${lockedFeatures.length > 1 ? 's' : ''}. Upgrade to include ${lockedFeatures.length > 1 ? 'them' : 'it'} in your PDF.`;
+        const msg = `${lockedFeatures.join(' and ')} ${lockedFeatures.length > 1 ? 'are' : 'is a'} Pro feature${lockedFeatures.length > 1 ? 's' : ''}. Choose another font, or upgrade to include ${lockedFeatures.length > 1 ? 'them' : 'it'} in your PDF.`;
         isExporting = false;
         if (exportBtn) exportBtn.disabled = false;
         if (typeof window !== 'undefined' && window.showUpgradePrompt) window.showUpgradePrompt(msg);
         else showToast(msg, 'warning');
-        return;
+        return false;
     }
 
-    // --- Page-quota check: monetise PDF generation by page ---
-    const totalPages = pagesPerSet(selectedPages, cfg) * (Number.isFinite(count) && count > 0 ? count : 1);
-    const quota = await licenseManager.canExport(totalPages);
-    if (!quota.allowed) {
-        const u = quota.usage || {};
-        isExporting = false;
-        if (exportBtn) exportBtn.disabled = false;
-        if (licenseManager.isPro) {
-            showToast(`Monthly PDF page limit reached (${u.pagesUsed}/${u.pageLimit}). This export needs ${totalPages} pages.`, 'warning');
-        } else {
-            const msg = `You've used ${u.pagesUsed} of ${u.pageLimit} free PDF pages this month, and this export needs ${totalPages} more. Upgrade for a higher monthly limit.`;
-            if (typeof window !== 'undefined' && window.showUpgradePrompt) window.showUpgradePrompt(msg);
-            else showToast(msg, 'warning');
-        }
-        return;
-    }
+    // The copy allowance (weekly and monthly) is checked by main.js before this
+    // runs: it reserves the copies on the payment worker (payments/stripe.js).
 
     // The button says what is happening while the sheets are built (it used to
     // only grey out, which read as nothing happening on a slow class set).
@@ -118,6 +102,7 @@ export async function exportPDF() {
     if (L) { L.style.display = 'flex'; L.style.opacity = '1'; }
     if (T) T.innerText = 'Starting Export...';
 
+    let saved = false;
     try {
         if (T) T.innerText = 'Loading PDF Engine...';
         const jspdfModule = await loadJSPDF();
@@ -377,16 +362,7 @@ export async function exportPDF() {
         await new Promise(r => setTimeout(r, 100));
 
         doc.save(filename + '.pdf');
-        // Record usage for monetisation metering (fire-and-forget, non-blocking).
-        // Report what was actually produced — a crossword that had to split
-        // costs one page more than the pre-export estimate.
-        let actualPages = totalPages;
-        try { actualPages = doc.internal.getNumberOfPages() || totalPages; } catch (_) { }
-        licenseManager.recordPdfUsage({
-            pages: actualPages,
-            sets: count,
-            pageTypes: selectedPages.join(','),
-        }).catch(() => {});
+        saved = true;
         showToast('PDF exported successfully!');
 
     } catch (e) {
@@ -397,4 +373,5 @@ export async function exportPDF() {
         if (exportBtn) { exportBtn.disabled = false; exportBtn.innerHTML = exportBtnHTML; }
         if (L) { L.style.opacity = '0'; setTimeout(() => L.style.display = 'none', 300); }
     }
+    return saved;
 }

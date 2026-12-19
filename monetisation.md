@@ -6,26 +6,27 @@ _Last updated: 2026-03-17_
 
 ## Current State
 
-Puzzle Suite has a working payment system (Stripe Checkout + license keys) and a Node.js/Express server in `server/`. The payment flow is live:
+_Updated 2026-12-19: billing moved to the maths-suite pattern._
 
-1. User clicks **Upgrade** in the app → selects a plan → Stripe Checkout → receives license key by email → enters key in app → unlocked Pro/School/Lifetime tier immediately.
+Puzzle Suite now uses the same billing layer as Maths Suite: a Cloudflare Worker
+(`stripe-worker/`) as the only server, Stripe Checkout and the Customer Portal,
+and a weekly and monthly **copy allowance** the worker enforces. The tiers,
+limits and prices live in `payments/config.js`; see `STRIPE_INTEGRATION.md`.
+The Express licence-key server in `server/` is no longer used.
 
-The free tier remains fully functional without any server. The server is only required to accept payments, issue license keys, and validate Pro/School/Lifetime licenses.
+| | Free | Pro |
+|---|---|---|
+| Price | A$0 | A$5 a month or A$39 a year (test mode only) |
+| Copies a week / a month | 5 / 15 | 60 / 200 |
+| Copies in one export | 3 | 25 |
+| Words in one puzzle set | 30 | 50 |
+| Premium fonts (Classic, Playful) | No | Yes |
+| Every puzzle type, answer keys, PDF export, BYOK AI | Yes | Yes |
 
-**Implemented tiers** (actively billing via Stripe):
-- **Free** — 30 words, 3 bulk sets, BYOK AI (no server required)
-- **Pro Monthly** — $5/month
-- **Pro Annual** — $45/year (save 25%)
-- **School Monthly** — $49/month (pooled team use)
-- **Lifetime Pro** — $99 one-time
-
-**Not yet implemented** (planned):
-- Managed AI credits (Pro tier currently still requires BYOK)
-- Cloud save / cross-device sync
-- Roster import (CSV → differentiated student sets)
-- Marketplace
-
-The AI feature uses a **Bring Your Own Key (BYOK)** model: users supply an API key from Google, Groq, OpenAI, Anthropic, or OpenRouter. This is zero-cost to us but creates friction for non-technical users — managed AI is the primary remaining upgrade trigger to build.
+A "copy" is one unique puzzle set in an export. Until the worker is deployed,
+exports are counted in the browser only, shown on the meter and never enforced.
+School and Lifetime plans from the earlier design are not offered; the worker
+sells Pro only. Managed AI credits remain the main planned Pro differentiator.
 
 ---
 
