@@ -54,23 +54,29 @@ bump needed.
 
 ## Tiers
 
-The puzzle app is fully functional on the Free tier without any server. Optional Pro/School plans unlock higher limits via a license key purchased through Stripe.
+Everything works on the Free plan with no account and no server. Billing uses
+the same Stripe and Cloudflare Worker setup as Maths Suite (`payments/`,
+`stripe-worker/`, see [`STRIPE_INTEGRATION.md`](STRIPE_INTEGRATION.md)).
 
-| Feature | Free | Pro / School / Lifetime |
-|---------|------|------------------------|
-| Words per set | 30 | 50 |
-| Bulk export sets | 3 | 25 |
-| AI word generation | BYOK (your own API key) | BYOK (managed AI coming soon) |
-| PDF export | ✓ | ✓ |
-| All puzzle types | ✓ | ✓ |
+| | Free | Pro |
+|---|---|---|
+| Price | A$0 | A$5 a month or A$39 a year |
+| Copies a week / a month | 5 / 15 | 60 / 200 |
+| Copies in one export | 3 | 25 |
+| Words in one puzzle set | 30 | 50 |
+| Premium fonts | No | Yes |
+| All puzzle types, answer keys, PDF export, AI with your own key | Yes | Yes |
 
-Plans: **Pro Monthly** $5/mo · **Pro Annual** $45/yr · **School** $49/mo · **Lifetime Pro** $99 once.
-
-See [`monetisation.md`](monetisation.md) for the full business model and roadmap.
+A copy is one unique puzzle set in an export. The plan pill in the sidebar
+opens Plan and usage. Until the worker is deployed, copies are counted in the
+browser only and nothing is blocked. Tiers, limits and prices are all in
+`payments/config.js`; see [`monetisation.md`](monetisation.md) for the thinking.
 
 ---
 
-## Payment Server (optional)
+## Payment Server (legacy)
+
+No longer used by the app: billing now runs through `stripe-worker/`. Kept for reference.
 
 License purchases and validation require the Express server in `server/`.
 
