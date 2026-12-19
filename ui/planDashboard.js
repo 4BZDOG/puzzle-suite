@@ -51,6 +51,37 @@ export function sentenceCase(label) {
     }).join(' ').replace(/-([A-Z])(?=[a-z])/g, (_, c) => `-${c.toLowerCase()}`);
 }
 
+// How each paid feature reads in a sentence ("Pro gives you …"). The two
+// limits read with their Pro numbers; a feature missing here falls back to its
+// label, so a new paid feature still shows.
+const FEATURE_PHRASE = {
+    [FEATURE.BULK_EXPORT]:     `${EXPORT_LIMITS[TIER.PRO].copies} copies in one export`,
+    [FEATURE.LARGE_WORD_LIST]: `${EXPORT_LIMITS[TIER.PRO].words} words in a puzzle set`,
+    [FEATURE.PREMIUM_FONTS]:   'the Classic and Playful fonts',
+};
+
+/** The paid features worth naming to a Free user, in config order. */
+export function proFeatures() {
+    return featureComparison().filter(f => f.minTier !== TIER.FREE);
+}
+
+/** "a, b and c" */
+function _list(items) {
+    return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+}
+
+/** The offer under the Free meter: what Pro adds, in one sentence. */
+export function proOfferText() {
+    const p = COPY_ALLOWANCE[TIER.PRO];
+    // Phrased features first, in FEATURE_PHRASE order (limits, then fonts).
+    const order = Object.keys(FEATURE_PHRASE);
+    const rank = k => (order.includes(k) ? order.indexOf(k) : order.length);
+    const extras = proFeatures()
+        .sort((a, b) => rank(a.key) - rank(b.key))
+        .map(f => FEATURE_PHRASE[f.key] ?? sentenceCase(f.label).toLowerCase());
+    return `Pro gives you ${p.month} copies a month${extras.length ? `, ${_list(extras)}` : ''}.`;
+}
+
 const _copies = n => `${n} ${n === 1 ? 'copy' : 'copies'}`;
 
 /**
@@ -110,8 +141,8 @@ function _renderDock(view) {
     const title = document.getElementById('usage-dock-title');
     const count = document.getElementById('usage-dock-count');
     const note  = document.getElementById('usage-dock-note');
-    if (title) title.textContent = `Copies in ${monthName()}`;
-    if (count) count.textContent = `${m.used} of ${m.limit}`;
+    if (title) title.textContent = `${PLAN_NAMES[view.tier] ?? 'Free'} plan`;
+    if (count) count.textContent = `${m.used} of ${m.limit} copies in ${monthName()}`;
     const meter = document.getElementById('usage-dock-meter');
     // The bar shows the month; it turns red when this export cannot go through,
     // even when it is the week's copies that run out first.
@@ -120,6 +151,27 @@ function _renderDock(view) {
     const s = meterSentence(view);
     if (note) { note.textContent = s.text; note.dataset.tone = s.tone; }
     dock.dataset.tone = s.tone;
+
+    // Free: what Pro adds and the way to it. When the copies run out, the offer
+    // is about copies and the button becomes the strong one.
+    const offer = document.getElementById('usage-dock-offer');
+    if (offer) {
+        const isFree = view.tier === TIER.FREE;
+        offer.hidden = !isFree;
+        if (isFree) {
+            const blocked = s.tone === 'over';
+            const p = COPY_ALLOWANCE[TIER.PRO];
+            const text = document.getElementById('usage-dock-offer-text');
+            const cta  = document.getElementById('usage-dock-cta');
+            if (text) text.textContent = blocked
+                ? `Pro gives you ${p.week} copies a week and ${p.month} a month.`
+                : proOfferText();
+            if (cta) {
+                cta.textContent = blocked ? 'Get more copies' : 'See Pro';
+                cta.classList.toggle('usage-dock-cta--strong', blocked);
+            }
+        }
+    }
 }
 
 // ---- Dialog ----------------------------------------------------------
@@ -161,6 +213,9 @@ function _renderLead(tier, view) {
     const name = PLAN_NAMES[tier] ?? 'Free';
     let text = `You're on the ${name} plan.`;
     if (view.capped) {
+        const w = view[view.binding];
+        const when = view.binding === 'week' ? 'this week' : `in ${monthName()}`;
+        text += w.left === 0 ? ` No copies left ${when}.` : ` ${_copies(w.left)} left ${when}.`;
         text += view.source === 'account'
             ? ' Copies are counted on your account, on every device.'
             : ' Copies are counted on this browser.';
@@ -168,11 +223,6 @@ function _renderLead(tier, view) {
         text += ' It has no copy limit.';
     }
     lead.textContent = text;
-}
-
-function _cell(text, className) {
-    const td = _el('td', className, text);
-    return td;
 }
 
 function _renderPlans(tier) {
@@ -193,11 +243,24 @@ function _renderPlans(tier) {
 
     const body = table.querySelector('tbody');
     body.replaceChildren();
-    const row = (label, free, proVal, cls) => {
+    const mark = v => {
+        const td = _el('td');
+        if (v === 'Yes' || v === 'No') {
+            const i = _el('i', `fas ${v === 'Yes' ? 'fa-check' : 'fa-minus'} pd-mark pd-mark--${v.toLowerCase()}`);
+            i.setAttribute('aria-hidden', 'true');
+            td.append(i, _el('span', 'pd-mark-text', v === 'Yes' ? 'Included' : 'Not included'));
+        } else td.textContent = v;
+        return td;
+    };
+    const row = (label, free, proVal, cls, { desc, feature } = {}) => {
         const tr = _el('tr', cls);
+        if (feature) tr.dataset.feature = feature;
         const th = _el('th', null, label);
         th.scope = 'row';
-        tr.append(th, _cell(free, 'pd-col-free'), _cell(proVal, 'pd-col-pro'));
+        if (desc) th.append(_el('span', 'pd-row-desc', desc));
+        const f = mark(free), pr = mark(proVal);
+        f.classList.add('pd-col-free'); pr.classList.add('pd-col-pro');
+        tr.append(th, f, pr);
         body.append(tr);
     };
     const f = COPY_ALLOWANCE[TIER.FREE], p = COPY_ALLOWANCE[TIER.PRO];
@@ -205,15 +268,18 @@ function _renderPlans(tier) {
     row('Price', 'A$0', `${plan.priceLabel} ${plan.period}`, 'pd-row-price');
     row('Copies a month', String(f.month), String(p.month));
     row('Copies a week', String(f.week), String(p.week));
-    row('Copies in one export', String(fx.copies), String(px.copies));
-    row('Words in one puzzle set', String(fx.words), String(px.words));
+    // The two per-export limits read as numbers; each carries its feature so a
+    // prompt about it can point at its row.
+    row('Copies in one export', String(fx.copies), String(px.copies), null,
+        { desc: 'Unique shuffled versions in one PDF', feature: FEATURE.BULK_EXPORT });
+    row('Words in one puzzle set', String(fx.words), String(px.words), null,
+        { desc: 'Terms with their definitions', feature: FEATURE.LARGE_WORD_LIST });
     // Everything both plans have goes in one row; then each other paid feature.
     row('Every puzzle type, answer keys and PDF export', 'Yes', 'Yes');
-    // The two numeric limits above already show BULK_EXPORT and LARGE_WORD_LIST.
     const shownAsNumbers = new Set([FEATURE.BULK_EXPORT, FEATURE.LARGE_WORD_LIST]);
-    for (const feat of featureComparison()) {
-        if (feat.minTier === TIER.FREE || shownAsNumbers.has(feat.key)) continue;
-        row(sentenceCase(feat.label), 'No', 'Yes', 'pd-row-paid');
+    for (const feat of proFeatures()) {
+        if (shownAsNumbers.has(feat.key)) continue;
+        row(sentenceCase(feat.label), 'No', 'Yes', 'pd-row-paid', { desc: feat.desc, feature: feat.key });
     }
 
     const saving = document.getElementById('pd-saving');
@@ -282,12 +348,32 @@ function _renderDialog() {
     _renderPlans(_lastTier);
 }
 
-/** Open the "Plan and usage" dialog. */
-export function openPlanDialog() {
+/**
+ * Open the "Plan and usage" dialog.
+ * @param {{section?:'plans', feature?:string, notice?:string, tone?:'stop'|'info'}} [opts]
+ *   section: scroll to the plans; feature: mark that feature's row (a Pro
+ *   feature was asked for); notice: a sentence under the title, with tone
+ *   'stop' (default: an export the allowance refused) or 'info' (why a Pro
+ *   feature was offered).
+ */
+export function openPlanDialog(opts = {}) {
     const dlg = document.getElementById('plan-dialog');
     if (!dlg) return;
     _renderDialog();
+    const notice = document.getElementById('pd-notice');
+    if (notice) {
+        notice.textContent = opts.notice ?? '';
+        notice.hidden = !opts.notice;
+        notice.classList.toggle('pd-notice--info', opts.tone === 'info');
+    }
     if (!dlg.open) dlg.showModal();
+    const row = opts.feature
+        ? dlg.querySelector(`tr[data-feature="${CSS.escape(opts.feature)}"]`)
+        : null;
+    dlg.querySelectorAll('tr.is-asked').forEach(r => r.classList.remove('is-asked'));
+    if (row) row.classList.add('is-asked');
+    const target = row ?? ((opts.section === 'plans' || opts.notice) ? document.getElementById('pd-plans') : null);
+    target?.scrollIntoView({ block: row ? 'center' : 'start' });
 }
 
 export function closePlanDialog() {

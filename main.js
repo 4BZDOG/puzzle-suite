@@ -413,7 +413,7 @@ function addWordRow() {
         if (hasFeature(FEATURE.LARGE_WORD_LIST)) {
             showToast(`Maximum ${wordLimit} words reached.`, 'warning');
         } else {
-            showUpgradePrompt(`The Free plan holds up to ${wordLimit} words in one puzzle set. Pro holds up to 50.`);
+            showUpgradePrompt(`The Free plan holds up to ${wordLimit} words in one puzzle set. Pro holds up to 50.`, FEATURE.LARGE_WORD_LIST);
         }
         return;
     }
@@ -743,7 +743,7 @@ function _updateBulkLimit() {
         const link = document.createElement('a');
         link.href = '#';
         link.textContent = 'Plan and usage';
-        link.addEventListener('click', e => { e.preventDefault(); openPlanDialog(); });
+        link.addEventListener('click', e => { e.preventDefault(); openPlanDialog({ feature: FEATURE.BULK_EXPORT }); });
         hint.append(link);
     }
     if (parseInt(input.value, 10) > max) {
@@ -762,22 +762,13 @@ function _markLockedOptions() {
 }
 
 /**
- * Open the Plan and usage dialog with a line saying why: a locked feature or a
- * full allowance. Called from the PDF export and the word list.
+ * Open Plan and usage at a Pro feature, with a line saying why it was offered.
+ * Called from the word list and the PDF export (premium fonts).
+ * @param {string} message
+ * @param {string} [feature]  a FEATURE.* key: its row in the plan table is marked
  */
-function showUpgradePrompt(message) {
-    const el = document.getElementById('pd-prompt');
-    if (el) {
-        el.textContent = message || 'Upgrade to Pro to unlock this feature.';
-        el.hidden = false;
-    }
-    openPlanDialog();
-}
-
-function _openPlanDialog() {
-    const el = document.getElementById('pd-prompt');
-    if (el) el.hidden = true;
-    openPlanDialog();
+function showUpgradePrompt(message, feature) {
+    openPlanDialog({ notice: message || 'Upgrade to Pro to unlock this feature.', tone: 'info', feature });
 }
 
 // ---- Copy usage: plan pill, sidebar meter, Plan and usage dialog ----------
@@ -826,9 +817,8 @@ async function exportWithAllowance() {
     if (r.status === 'limit') {
         // The refusal carries this week's and month's counts: show them on the meter.
         if (r.body?.used) { _usageStatus = r.body; drawUsage(); }
-        const msg = copyLimitMessage(r.body);
-        if (getCurrentTier() === TIER.FREE) showUpgradePrompt(msg);
-        else showToast(msg, 'warning');
+        // A refused export opens Plan and usage with the reason (maths-suite #292).
+        openPlanDialog({ notice: copyLimitMessage(r.body) });
         return false;
     }
     const done = await exportPDF({ copies });
@@ -1036,7 +1026,7 @@ window._puzzleApp = {
     aiSelectNone,
     aiImportSelected,
     // Plan, usage and account
-    openPlanDialog: _openPlanDialog,
+    openPlanDialog,
     closePlanDialog,
     setPlanInterval,
     showUpgradePrompt,
@@ -1091,7 +1081,7 @@ Object.assign(window, {
     aiSelectNone,
     aiImportSelected,
     // Plan, usage and account
-    openPlanDialog: _openPlanDialog,
+    openPlanDialog,
     closePlanDialog,
     setPlanInterval,
     showUpgradePrompt,

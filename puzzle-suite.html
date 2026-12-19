@@ -606,13 +606,18 @@
              same bar. Filled by renderPlanUI() (ui/planDashboard.js); hidden when uncapped. -->
         <div class="usage-dock" id="usage-dock" hidden>
             <div class="usage-dock-head">
-                <span class="usage-dock-title" id="usage-dock-title">Copies this month</span>
+                <span class="usage-dock-title" id="usage-dock-title">Free plan</span>
                 <span class="usage-dock-count" id="usage-dock-count"></span>
             </div>
             <div class="meter" id="usage-dock-meter"></div>
             <div class="usage-dock-foot">
                 <p class="usage-dock-note" id="usage-dock-note" aria-live="polite"></p>
                 <button type="button" class="usage-dock-link" onclick="openPlanDialog()">Plan and usage</button>
+            </div>
+            <!-- Free plan only: what Pro adds, from the entitlements config, and the way to get it -->
+            <div class="usage-dock-offer" id="usage-dock-offer" hidden>
+                <p class="usage-dock-offer-text" id="usage-dock-offer-text"></p>
+                <button type="button" class="usage-dock-cta" id="usage-dock-cta" onclick="openPlanDialog({ section: 'plans' })">See Pro</button>
             </div>
         </div>
         <div class="footer-actions">
@@ -789,7 +794,7 @@
             <div>
                 <h2 id="pd-title" class="pd-title">Plan and usage</h2>
                 <p class="pd-lead" id="pd-lead"></p>
-                <p class="pd-prompt" id="pd-prompt" role="status" hidden></p>
+                <p class="pd-notice" id="pd-notice" role="status" hidden></p>
             </div>
             <button type="button" class="pd-close" onclick="closePlanDialog()" aria-label="Close plan and usage"><i class="fas fa-xmark" aria-hidden="true"></i></button>
         </header>
@@ -805,7 +810,7 @@
                 </div>
                 <p class="pd-note" id="pd-uncapped" hidden>This plan has no copy limit.</p>
             </section>
-            <section class="pd-section" aria-labelledby="pd-plans-title">
+            <section class="pd-section" id="pd-plans" aria-labelledby="pd-plans-title">
                 <div class="pd-plans-head">
                     <h3 class="section-label" id="pd-plans-title">Plans</h3>
                     <div class="pd-interval" role="radiogroup" aria-label="Billing period">
@@ -856,7 +861,7 @@
         </div>
     </dialog>
 
-    <script src="bundle.js?v=a1a399db11"></script>
+    <script src="bundle.js?v=a5885369f8"></script>
 </body>
 
 </html>

@@ -25,7 +25,7 @@
     },
     {
       "name": "plan and usage",
-      "setup": "localStorage.setItem('puzzleSuiteUsageV1', JSON.stringify({})); window.showUpgradePrompt('The Free plan holds up to 30 words in one puzzle set. Pro holds up to 50.')",
+      "setup": "localStorage.setItem('puzzleSuiteUsageV1', JSON.stringify({})); window.showUpgradePrompt('The Free plan holds up to 30 words in one puzzle set. Pro holds up to 50.', 'large_word_list')",
       "scope": "#plan-dialog"
     },
     {

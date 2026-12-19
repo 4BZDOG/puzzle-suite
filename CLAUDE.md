@@ -127,8 +127,16 @@ The billing layer from maths-suite: a Cloudflare Worker is the only server
   `exportPDF({ copies })` (which returns whether a PDF was saved), and releases
   the copies when it was not. With no worker URL the export is counted in this
   browser only (`payments/usage.js`), shown on the meter and never enforced.
-- `showUpgradePrompt(msg)` opens the dialog with a line saying why. Locked
-  `<option>`s carry `data-feature` and get " (Pro)" appended by `renderTierUI()`.
+- `openPlanDialog({ section, feature, notice, tone })` (as maths-suite #292):
+  `feature` marks that row of the plan table (the two per-export limit rows
+  carry `bulk_export` / `large_word_list`), `notice` shows a line under the
+  title, red for a refused export, teal with `tone: 'info'`.
+  `showUpgradePrompt(msg, feature)` is the info form, used by the word limit
+  and the premium font gate. Locked `<option>`s carry `data-feature` and get
+  " (Pro)" appended by `renderTierUI()`.
+- On the Free plan the sidebar meter names the plan and adds what Pro gives
+  (`proOfferText()`, from the config) with a See Pro button, which turns into a
+  solid Get more copies button when the copies run out.
 - `tools/ui-shots.mjs` saves screenshots of the meter and dialog in CI
   (artifact `ui-screenshots`; `--log` prints them in the job log too).
 

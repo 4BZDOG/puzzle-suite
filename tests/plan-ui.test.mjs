@@ -17,7 +17,7 @@ test('every data-feature in the markup names a real feature', () => {
 
 test('the plan pill, usage meter and Plan and usage dialog are in the page', () => {
     for (const id of ['plan-pill', 'usage-dock', 'usage-dock-meter', 'usage-dock-note', 'plan-dialog',
-        'pd-lead', 'pd-prompt', 'pd-month', 'pd-week', 'pd-plan-table', 'pd-plan-action', 'account-panel',
+        'pd-lead', 'pd-notice', 'pd-plans', 'usage-dock-offer', 'usage-dock-cta', 'pd-month', 'pd-week', 'pd-plan-table', 'pd-plan-action', 'account-panel',
         'signin-email', 'bulk-limit-hint', 'bulkCount']) {
         assert.match(html, new RegExp(`id="${id}"`), `#${id} is missing`);
     }
