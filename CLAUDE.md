@@ -112,6 +112,32 @@ The `onChange` listener is registered *before* `init()` is called. When `init()`
 
 **Server URL**: defaults to `http://localhost:3001`. Override by setting `window.PUZZLE_SUITE_SERVER_URL` before `bundle.js` loads.
 
+### Payments (`payments/` + `stripe-worker/`) — ported from maths-suite
+The billing layer from maths-suite: a Cloudflare Worker is the only server
+(no Express, no licence keys), and the browser caches a session. Read
+`STRIPE_INTEGRATION.md` first. Key points:
+
+- **`payments/config.js` is the one place prices, features and quotas live.**
+  `FEATURE_MIN_TIER` (which features are Pro), `EXPORT_LIMITS` (words and
+  copies per export, per tier), `COPY_ALLOWANCE` (copies a week and a month,
+  enforced by the worker) and `PRICING` / `STRIPE_CONFIG` (test-mode Price ids).
+- **A copy** is one unique puzzle set in an export. The worker counts copies
+  per Sydney calendar week and month (`POST /api/copies/reserve` → receipt;
+  `/release` refunds an export that failed). A 429 is the only thing that
+  refuses an export; an unconfigured or unreachable worker never blocks one.
+- **`payments/session.js` uses the key `puzzleSuiteBilling_v1`.** Maths Suite
+  uses `puzzleSuiteSession_v1` on the same 4bzdog.github.io origin, and
+  localStorage is per origin, not per path. Never reuse that key.
+- **Admin unlock** is `unlockAdmin(secret)` in `payments/access.js`: SHA-256
+  of the trimmed, upper-cased secret against `ADMIN_KEY_HASH` (the same secret
+  as the old offline licence unlock). The secret itself is never in the repo.
+- **Shared Stripe account.** Maths Suite bills from the same account. The
+  worker tags checkouts `metadata.app = "puzzle-suite"` and ignores any
+  subscription that is not tagged so or does not hold its own price
+  (`isOwnSubscription`). Keep that guard if you copy the worker back.
+- Tests: `npm test` runs every `tests/*.test.mjs` (node:test), including the
+  worker with a mock KV.
+
 ### PDF Export (`pdf/pdfExport.js`)
 1. Creates jsPDF doc with paper size from `cfg.paperSize`
 2. Loads custom font (Inter/Roboto/Lora/Comic) via `pdfFonts.js`

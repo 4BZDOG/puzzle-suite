@@ -28,7 +28,7 @@ const rules = {
 };
 
 export default [
-    { ignores: ['bundle.js', 'dist/**', 'node_modules/**', 'server/node_modules/**', 'tests/__out__/**'] },
+    { ignores: ['bundle.js', 'dist/**', 'node_modules/**', 'server/node_modules/**', 'stripe-worker/node_modules/**', 'tests/__out__/**'] },
     // The app: browser ES modules bundled by esbuild.
     {
         files: ['**/*.js', '**/*.mjs'],
@@ -48,6 +48,13 @@ export default [
         languageOptions: {
             sourceType: 'commonjs',
             globals: { ...globals.node },
+        },
+    },
+    // Stripe Worker runs in the Cloudflare Workers runtime, not the browser.
+    {
+        files: ['stripe-worker/**/*.js'],
+        languageOptions: {
+            globals: { ...globals.worker },
         },
     },
     // Test harness and build tools run on Node.

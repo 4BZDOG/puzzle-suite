@@ -26,8 +26,9 @@ concurrency:
 jobs:
   # ── 1. Lint, CSS & PDF layout tests ─────────────────────────────────────────
   # ESLint guards real-bug rules (no-undef, no-unused-vars, …); esbuild parses
-  # the CSS so a damaged rule cannot ship; tests/pdfLayout.test.mjs drives the
-  # real PDF drawers. Any failing blocks build + deploy.
+  # the CSS so a damaged rule cannot ship; npm test drives the real PDF drawers
+  # and checks the payments layer and the Stripe worker. Any failing blocks
+  # build + deploy.
   test:
     name: Lint & test
     runs-on: ubuntu-latest
@@ -50,8 +51,10 @@ jobs:
       - name: CSS syntax check
         run: npm run check:css
 
-      - name: PDF layout tests
-        run: npm run test:pdf
+      # Unit tests (payments, copy allowance, Stripe worker) and the PDF
+      # layout scripts: every tests/*.test.mjs file.
+      - name: Tests
+        run: npm test
 
   # ── 1b. Contrast ────────────────────────────────────────────────────────────
   # Loads the built app in Chromium, light and dark, and fails on chrome text
