@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Every page a search engine should find. Absolute URLs on the one site
+     address used in puzzle-suite.html's <head>; tests/seo.test.mjs checks both.
+     robots.txt cannot live here: for a project site it must be at the host root
+     (4bzdog.github.io/robots.txt), which is the 4bzdog.github.io repo. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://4bzdog.github.io/puzzle-suite/puzzle-suite.html</loc>
+  </url>
+  <url>
+    <loc>https://4bzdog.github.io/puzzle-suite/vocabulary-puzzle-worksheets.html</loc>
+  </url>
+  <url>
+    <loc>https://4bzdog.github.io/puzzle-suite/word-search-maker.html</loc>
+  </url>
+  <url>
+    <loc>https://4bzdog.github.io/puzzle-suite/crossword-maker.html</loc>
+  </url>
+  <url>
+    <loc>https://4bzdog.github.io/puzzle-suite/word-scramble-maker.html</loc>
+  </url>
+</urlset>

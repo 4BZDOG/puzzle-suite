@@ -1,0 +1,16 @@
+{
+  "name": "Puzzle Suite: vocabulary puzzle maker",
+  "short_name": "Puzzle Suite",
+  "description": "Turn a word list into a word search, crossword, word scramble and vocabulary notes with answer keys, as a printable PDF.",
+  "lang": "en-AU",
+  "start_url": "./puzzle-suite.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0d6e6e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
