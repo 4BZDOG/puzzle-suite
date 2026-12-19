@@ -33,7 +33,7 @@ redirects. The server is the only thing that holds Stripe secrets.
 | Method | Path             | Purpose                                          | Auth                    |
 | ------ | ---------------- | ------------------------------------------------ | ----------------------- |
 | POST   | `/api/identity`  | Issue (or re-issue) a signed anonymous-user token| None (rate-limited per IP)|
-| POST   | `/api/checkout`  | Create a Stripe Checkout Session                 | Bearer token (userId taken from it; mismatch -> 403) |
+| POST   | `/api/checkout`  | Create a Stripe Checkout Session (409 `already_subscribed` if the user already pays; the client opens the billing portal instead) | Bearer token (userId taken from it; mismatch -> 403) |
 | POST   | `/api/verify`    | Validate finished Checkout, issue JWT            | None (sessionId)        |
 | GET    | `/api/me`        | Validate Bearer JWT, return current tier         | Bearer token            |
 | POST   | `/api/portal`    | Create a Stripe Customer Portal session          | Bearer token            |

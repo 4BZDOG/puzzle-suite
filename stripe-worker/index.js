@@ -190,6 +190,15 @@ async function handleCheckout(request, env) {
         params.set('customer', userRecord.customerId);
     }
 
+    // A second checkout would start a second subscription and charge twice.
+    // A user who already pays changes plan in the billing portal instead.
+    if (userRecord?.tier === 'pro' && userRecord.customerId) {
+        const sub = await kvGet(env.SUBSCRIPTIONS, `customer:${userRecord.customerId}`);
+        if (!sub || _tierFromSubscription(sub) === 'pro') {
+            return json({ error: 'Already subscribed', code: 'already_subscribed' }, 409, env, request);
+        }
+    }
+
     // No idempotency key for checkout sessions — each attempt should be fresh.
     // A per-day key would return a stale (potentially expired) session URL to
     // users who abandon and retry on the same day.
