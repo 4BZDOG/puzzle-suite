@@ -1,0 +1,73 @@
+# Deploy the payment server (stripe-worker/) to Cloudflare Workers.
+#   - Runs when the worker or payments/config.js changes on main, and by hand
+#     from the Actions tab ("Run workflow").
+#   - Does nothing (and passes) until the Cloudflare secrets below exist, so it
+#     is safe to merge before the Cloudflare account is set up.
+#
+# Repository secrets (Settings → Secrets and variables → Actions → Secrets):
+#   CLOUDFLARE_API_TOKEN   — Cloudflare → My Profile → API Tokens → Create Token
+#                            → template "Edit Cloudflare Workers"
+#   CLOUDFLARE_ACCOUNT_ID  — Cloudflare → Workers & Pages → Account ID
+#   STRIPE_SECRET_KEY      — Stripe → Developers → API keys → Secret key (sk_test_…)
+#   STRIPE_WEBHOOK_SECRET  — Stripe → Developers → Webhooks → the endpoint →
+#                            Signing secret (whsec_…); add after the webhook exists
+# Repository variable (optional, same page → Variables):
+#   APP_URL — the app's address with no trailing slash, if not
+#             https://<owner>.github.io/<repo> (for example a custom domain)
+#
+# The KV namespace and JWT_SECRET are created by stripe-worker/deploy-ci.sh.
+
+name: Deploy payment server
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'stripe-worker/**'
+      - 'payments/config.js'
+      - '.github/workflows/deploy-worker.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Cloudflare
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check Cloudflare is set up
+        id: ready
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Skipped: add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets to deploy the payment server."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout source
+        if: steps.ready.outputs.go == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        if: steps.ready.outputs.go == 'true'
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Deploy worker
+        if: steps.ready.outputs.go == 'true'
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          APP_URL: ${{ vars.APP_URL }}
+          REPO: ${{ github.repository }}
+        run: bash stripe-worker/deploy-ci.sh
