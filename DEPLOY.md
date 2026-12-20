@@ -116,6 +116,18 @@ Add DNS records above, then in **GitHub → Settings → Pages → Custom domain
 
 ---
 
+## Payment server: deploy from GitHub
+
+The payment worker in `stripe-worker/` deploys from GitHub Actions
+(`.github/workflows/deploy-worker.yml`, ported from maths-suite #293). It runs
+when `stripe-worker/` or `payments/config.js` changes on `main`, and by hand
+from Actions → **Deploy payment server** → Run workflow. It passes and does
+nothing until the Cloudflare secrets exist. See
+[`stripe-worker/README.md`](./stripe-worker/README.md#deploy-from-github-no-terminal)
+for the secrets to add. Part 2 below is the older Express server, no longer used.
+
+---
+
 ## Part 2 — Payment Server
 
 The payment server lives in `server/` and must be deployed separately to a Node.js host. It is stateful (SQLite database) so static/serverless hosts won't work.

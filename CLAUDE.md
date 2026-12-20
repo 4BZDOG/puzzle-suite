@@ -120,6 +120,11 @@ The billing layer from maths-suite: a Cloudflare Worker is the only server
   (`isOwnSubscription`). Keep that guard if you copy the worker back.
 - Tests: `npm test` runs every `tests/*.test.mjs` (node:test), including the
   worker with a mock KV.
+- **Deploy**: `.github/workflows/deploy-worker.yml` runs `stripe-worker/deploy-ci.sh`
+  (maths-suite #293) on changes to `stripe-worker/` or `payments/config.js`, or by
+  hand. It skips until the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
+  secrets exist. Keep `KV_TITLE` as `puzzle-suite-payments-SUBSCRIPTIONS` so it never
+  reuses Maths Suite's namespace in a shared Cloudflare account.
 - **In the app** (`main.js`, "Plan, usage and billing"): the plan pill in the
   brand band, the usage meter above Export PDF and the Plan and usage
   `<dialog>` come from `ui/planDashboard.js`. `exportPDF` on `window` is
