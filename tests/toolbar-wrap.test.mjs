@@ -67,9 +67,22 @@ test('the zoom group is the tool cluster and wraps its own buttons on narrow scr
     const rule = ruleIn(phoneBlock(), '.toolbar-tools');
     assert.ok(rule, 'the phone block sets .toolbar-tools');
     assert.match(rule, /flex-wrap:\s*wrap;/);
+    assert.match(rule, /justify-content:\s*center;/);
+});
+
+test('on narrow screens the wrapped toolbar row centres its zoom group', () => {
+    const rule = ruleIn(phoneBlock(), '.preview-toolbar');
+    assert.match(rule, /justify-content:\s*center;/);
+});
+
+test('on narrow screens the zoom group drops its divider when it wraps', () => {
+    const rule = ruleIn(phoneBlock(), '.toolbar-tools');
+    assert.match(rule, /border-left:\s*0;/);
 });
 
 test('DESIGN.md records the wrap rule for the sister apps', () => {
     assert.match(design, /\.toolbar-tools/);
-    assert.match(design, /flex-wrap: wrap; row-gap: 8px/);
+    assert.match(design, /flex-wrap: wrap; justify-content: center; row-gap: 8px/);
+    // DESIGN.md must describe the same CSS: the cluster's rule is centred.
+    assert.match(css, /\.toolbar-tools \{\s*flex-wrap: wrap;\s*justify-content: center;\s*row-gap: 8px;/);
 });
