@@ -31,6 +31,37 @@ export function setupSortableList() {
         else sortList.insertBefore(currentItem, afterElement);
     });
 
+    const move = (item, step) => {
+        const items = [...sortList.querySelectorAll('.sortable-item')];
+        const to = items.indexOf(item) + step;
+        if (to < 0 || to >= items.length) return false;
+        sortList.insertBefore(item, step < 0 ? items[to] : items[to].nextSibling);
+        saveState();
+        return true;
+    };
+
+    // Arrow buttons: dragging does not work on a touch screen. CSS hides the arrow that has
+    // nowhere to go, so focus moves to the other one.
+    sortList.querySelectorAll('.sortable-item').forEach(item => {
+        const name = item.querySelector('span')?.textContent.trim() ?? 'page';
+        for (const [step, dir] of [[-1, 'up'], [1, 'down']]) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `sortable-move sortable-move--${dir}`;
+            btn.setAttribute('aria-label', `Move ${name} ${dir}`);
+            btn.title = `Move ${dir}`;
+            btn.innerHTML = `<i class="fas fa-chevron-${dir}" aria-hidden="true"></i>`;
+            btn.addEventListener('click', () => {
+                move(item, step);
+                btn.focus();   // moving the row drops focus, so put it back on the arrow
+                if (document.activeElement !== btn) {
+                    item.querySelector(`.sortable-move:not(.sortable-move--${dir})`)?.focus();
+                }
+            });
+            item.appendChild(btn);
+        }
+    });
+
     // Keyboard reorder: Alt+Up / Alt+Down
     sortList.querySelectorAll('.sortable-item').forEach(item => {
         item.setAttribute('tabindex', '0');

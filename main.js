@@ -22,7 +22,7 @@ import { svgIcon } from './ui/icons.js';
 import { metaFor, instructionFor, toHex } from './core/pageMeta.js';
 import { AI_PROVIDERS, generateWords, loadSavedKeys, saveKey } from './ai/aiGenerate.js';
 import { openModal, closeModal } from './ui/modal.js';
-import { setupSidebarResize, toggleSidebar, switchTab } from './ui/sidebar.js';
+import { setupSidebarResize, setupToggleState, closeSidebarOnNarrow, toggleSidebar, switchTab } from './ui/sidebar.js';
 import { toggleDarkMode } from './ui/darkMode.js';
 import { adjustZoom, resetZoom, initZoom } from './ui/zoom.js';
 import { setupSortableList } from './ui/pageOrder.js';
@@ -1169,9 +1169,13 @@ window.addEventListener('load', async () => {
         }
         if (e.key === 'Escape') {
             const modal = document.getElementById('modal-overlay');
-            if (modal && modal.style.display === 'flex') closeModal();
+            const modalOpen = modal && modal.style.display === 'flex';
+            if (modalOpen) closeModal();
             const aiModal = document.getElementById('ai-modal-overlay');
-            if (aiModal && aiModal.style.display === 'flex') closeAIModal();
+            const aiOpen = aiModal && aiModal.style.display === 'flex';
+            if (aiOpen) closeAIModal();
+            // Escape closes whatever is on top: a dialog first, then the open phone drawer.
+            if (!modalOpen && !aiOpen && !document.querySelector('dialog[open]')) closeSidebarOnNarrow();
         }
         const tag = document.activeElement?.tagName;
         const inText = tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable;
@@ -1192,6 +1196,7 @@ window.addEventListener('load', async () => {
     window.addEventListener('beforeunload', saveStateNow);
 
     setupSidebarResize();
+    setupToggleState();
     setupSortableList();
     setupDragAndDrop(file =>
         handleDroppedFile(
