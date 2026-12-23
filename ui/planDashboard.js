@@ -79,7 +79,7 @@ export function proOfferText() {
     const extras = proFeatures()
         .sort((a, b) => rank(a.key) - rank(b.key))
         .map(f => FEATURE_PHRASE[f.key] ?? sentenceCase(f.label).toLowerCase());
-    return `Pro gives you ${p.month} copies a month${extras.length ? `, ${_list(extras)}` : ''}.`;
+    return `Pro gives you ${p.week} copies a week and ${p.month} a month${extras.length ? `, ${_list(extras)}` : ''}.`;
 }
 
 const _copies = n => `${n} ${n === 1 ? 'copy' : 'copies'}`;

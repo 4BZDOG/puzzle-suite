@@ -122,5 +122,5 @@ test('the Free offer names what Pro adds, from the config', async () => {
     const keys = proFeatures().map(f => f.key);
     assert.deepEqual(keys.sort(), ['bulk_export', 'large_word_list', 'premium_fonts']);
     assert.equal(proOfferText(),
-        `Pro gives you ${COPY_ALLOWANCE[TIER.PRO].month} copies a month, 25 copies in one export, 50 words in a puzzle set and the Classic and Playful fonts.`);
+        `Pro gives you ${COPY_ALLOWANCE[TIER.PRO].week} copies a week and ${COPY_ALLOWANCE[TIER.PRO].month} a month, 25 copies in one export, 50 words in a puzzle set and the Classic and Playful fonts.`);
 });

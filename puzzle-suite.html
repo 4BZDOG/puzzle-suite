@@ -251,17 +251,17 @@
             </div>
         </div>
         <div class="nav-tabs" role="tablist" aria-label="Sidebar panels">
-            <div class="nav-tab active" onclick="switchTab('content')" data-tab="content" role="tab"
-                aria-selected="true" tabindex="0"><i class="fas fa-list"></i> Editor</div>
-            <div class="nav-tab" onclick="switchTab('design')" data-tab="design" role="tab" aria-selected="false"
-                tabindex="-1"><i class="fas fa-sliders-h"></i> Settings</div>
-            <div class="nav-tab" onclick="switchTab('export')" data-tab="export" role="tab" aria-selected="false"
-                tabindex="-1"><i class="fas fa-download"></i> Export</div>
+            <div class="nav-tab active" id="tab-content" onclick="switchTab('content')" data-tab="content" role="tab"
+                aria-selected="true" aria-controls="panel-content" tabindex="0"><i class="fas fa-list"></i> Editor</div>
+            <div class="nav-tab" id="tab-design" onclick="switchTab('design')" data-tab="design" role="tab" aria-selected="false"
+                aria-controls="panel-design" tabindex="-1"><i class="fas fa-sliders-h"></i> Settings</div>
+            <div class="nav-tab" id="tab-export" onclick="switchTab('export')" data-tab="export" role="tab" aria-selected="false"
+                aria-controls="panel-export" tabindex="-1"><i class="fas fa-download"></i> Export</div>
         </div>
         <div class="scroll-area">
 
             <!-- EDITOR TAB -->
-            <div id="panel-content" role="tabpanel" aria-labelledby="panel-content-tab">
+            <div id="panel-content" role="tabpanel" aria-labelledby="tab-content">
                 <div id="status-dashboard" class="status-bar" aria-live="polite" aria-atomic="true">
                     <div class="status-left">
                         <div class="status-icon icon-success" id="status-icon"><i class="fas fa-check"></i></div>
@@ -293,7 +293,7 @@
             </div>
 
             <!-- SETTINGS TAB -->
-            <div id="panel-design" style="display:none" role="tabpanel">
+            <div id="panel-design" style="display:none" role="tabpanel" aria-labelledby="tab-design">
                 <details class="setting-card" open>
                     <summary>
                         <div class="card-header-inner"><i class="fas fa-print"></i> Page Setup</div>
@@ -530,7 +530,7 @@
             </div>
 
             <!-- EXPORT TAB -->
-            <div id="panel-export" style="display:none" role="tabpanel">
+            <div id="panel-export" style="display:none" role="tabpanel" aria-labelledby="tab-export">
                 <div class="export-card">
                     <div class="input-row" style="margin-bottom: 20px;">
                         <label class="input-inline field-label" style="margin:0;">Filename</label>
@@ -861,7 +861,7 @@
         </div>
     </dialog>
 
-    <script src="bundle.js?v=c32dbbf5cd"></script>
+    <script src="bundle.js?v=cf3ba5788a"></script>
 </body>
 
 </html>
