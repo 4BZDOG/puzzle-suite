@@ -2916,16 +2916,34 @@ table.mode-cw td.cell.empty {
     body.sidebar-closed .toggle-sidebar { left: 12px; }
     /* keep the toggle reachable and visible above the dimmed preview */
     main { padding-left: 0; }
+    /* The toolbar wraps, so the zoom group drops to a second row instead of running
+       off the screen (a 390 px phone had the zoom-in button at x 680-716). */
     .preview-toolbar {
         justify-content: flex-start;
-        flex-wrap: nowrap;
-        overflow-x: auto;
+        flex-wrap: wrap;
+        row-gap: 8px;
         padding-left: 60px;           /* clear the toggle */
+    }
+    /* The tab strip scrolls inside its own box, so a long tab list cannot push
+       the zoom group out of reach. */
+    .page-tabs {
+        flex-shrink: 1;
+        min-width: 0;
+        max-width: 100%;
+        overflow-x: auto;
         scrollbar-width: none;
     }
-    .preview-toolbar::-webkit-scrollbar { display: none; }
-    .page-tabs { flex-shrink: 0; }
-    .zoom-controls { flex-shrink: 0; margin-left: 4px; padding-left: 10px; }
+    .page-tabs::-webkit-scrollbar { display: none; }
+    /* The tool cluster (the zoom group) wraps its own buttons as well as the row,
+       and sits at the right of its own row on a phone. */
+    .toolbar-tools {
+        flex-shrink: 0;
+        flex-wrap: wrap;
+        row-gap: 8px;
+        margin-left: auto;
+        padding-left: 0;
+        border-left: 0;
+    }
     .page-btn { white-space: nowrap; }
     .viewport { padding: 20px 8px; }
 }
