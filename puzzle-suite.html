@@ -229,7 +229,7 @@
     </div>
 
     <input type="file" id="file-input" aria-label="Import configuration file" accept=".json,.txt,.csv" onchange="loadConfigFromFile(this)">
-    <button class="toggle-sidebar" onclick="toggleSidebar()" title="Toggle Sidebar" aria-label="Toggle sidebar"><i
+    <button class="toggle-sidebar" onclick="toggleSidebar()" title="Toggle Sidebar" aria-label="Toggle sidebar" aria-expanded="true"><i
             class="fas fa-bars"></i></button>
 
     <aside>
@@ -536,7 +536,7 @@
                         <label class="input-inline field-label" style="margin:0;">Filename</label>
                         <input type="text" id="exportFilename" aria-label="File name" value="MyPuzzle" class="flex-2">
                     </div>
-                    <label class="field-label mb-8">Page Order (drag to reorder):</label>
+                    <label class="field-label mb-8">Page Order (drag, or use the arrows):</label>
                     <div id="page-order-list" class="sortable-list">
                         <div class="sortable-item" draggable="true" data-page="notes">
                             <i class="fas fa-grip-vertical drag-handle"></i><input type="checkbox" id="sel-notes" aria-label="Include Vocabulary page"
@@ -861,7 +861,7 @@
         </div>
     </dialog>
 
-    <script src="bundle.js?v=cf3ba5788a"></script>
+    <script src="bundle.js?v=30c54fe761"></script>
 </body>
 
 </html>
