@@ -424,9 +424,9 @@ details.setting-card {
 
 details.setting-card[open] {
     border-color: var(--border);
-    border-left-width: 3px;
-    border-left-color: var(--primary);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    /* The open accent is an inset shadow, not a border: a border is clipped to
+       the rounded corner and looks broken at the top and bottom. */
+    box-shadow: inset 3px 0 0 var(--primary), 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 /* Enhancing Settings Delineation */
@@ -440,7 +440,7 @@ details.setting-card summary {
     justify-content: space-between;
     align-items: center;
     list-style: none;
-    background: #f8fafc;
+    background: var(--input-bg);
     transition: background 0.2s;
     -webkit-user-select: none;
     user-select: none;
@@ -3370,3 +3370,40 @@ table.mode-cw td.cell.empty {
 .pd-plan-table tr.is-asked th { box-shadow: inset 3px 0 0 var(--primary); }
 
 } /* end @layer components (plan and usage) */
+
+/* ─── Shell controls: one select chevron, accent-coloured ticks, flat card
+   headers (DESIGN.md §3, "Scroll area, section labels, setting cards"). Same
+   rules as maths-suite and sudoku-print-studio. ─── */
+@layer components {
+
+/* One custom chevron for every select, 12 px in from the edge, with room for it
+   (padding-right 32 px) so the native arrow no longer sits flush on the border. */
+:root {
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2346544f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] {
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23b5c4c0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+select {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 32px;
+    background-image: var(--select-chevron);
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 10px 6px;
+}
+
+/* An open card's header sits on the card, so the inset accent runs unbroken
+   past the header and down the body. */
+details.setting-card[open] > summary {
+    background: transparent;
+}
+
+/* Browser-default blue (#0075FF) on ticks and radios: use the brand fill. */
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--primary-fill);
+}
+
+} /* end @layer components (shell controls) */
